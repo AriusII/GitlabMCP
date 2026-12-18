@@ -1,6 +1,3 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.Deploy;
-
 namespace GitlabMCP.Contracts.Serialization;
 
 /// <summary>
@@ -65,7 +62,7 @@ namespace GitlabMCP.Contracts.Serialization;
 [JsonSerializable(typeof(DeploymentApprovalSummary))]
 [JsonSerializable(typeof(RunnerControllerTokenRevokeResult))]
 [JsonSerializable(typeof(DeployAccessLevelSummary))]
-[JsonSerializable(typeof(ApprovalRuleSummary))]
+[JsonSerializable(typeof(ApprovalRuleSummary_))]
 [JsonSerializable(typeof(ProtectedEnvironmentSummary))]
 [JsonSerializable(typeof(ProtectedEnvironmentListResult))]
 [JsonSerializable(typeof(EnvironmentUnprotectResult))]

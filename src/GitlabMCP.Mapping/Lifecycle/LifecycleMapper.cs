@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Lifecycle;
-
 namespace GitlabMCP.Mapping.Lifecycle;
 
 /// <summary>

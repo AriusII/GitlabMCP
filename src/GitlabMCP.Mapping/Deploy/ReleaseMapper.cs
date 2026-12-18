@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Deploy;
-
 namespace GitlabMCP.Mapping.Deploy;
 
 /// <summary>

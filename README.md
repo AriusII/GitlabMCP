@@ -3,71 +3,114 @@
 [![CI](https://github.com/AriusII/GitlabMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/AriusII/GitlabMCP/actions/workflows/ci.yml)
 [![Release](https://github.com/AriusII/GitlabMCP/actions/workflows/release.yml/badge.svg)](https://github.com/AriusII/GitlabMCP/actions/workflows/release.yml)
 
-A GitLab-only MCP server (targets GitLab 19.x): C# 14 / .NET 10, Native AOT, shipped as a single-file
-self-contained Docker image, speaking MCP over HTTP. It wraps the `GitLab.Client` NuGet package and
-exposes GitLab's API as a **profile-gated** tool/prompt/resource surface — see `CLAUDE.md` for the
-full architecture and `DECISIONS.md` for why each choice was made.
+GitLabMCP is a developer-focused MCP server for GitLab.
+It exposes a REST v4 tool surface and a GraphQL tool surface, powered by `.NET 11` and `GitLab.Client 19.6.4`.
 
-## Run it
+## MCP tool surfaces
 
-```bash
-docker run -d --name gitlabmcp -p 127.0.0.1:9080:9080 \
-  -e GitLabMcp__Profile=Developer \
-  -e GitLab__AccessToken="$YOUR_GITLAB_PAT" \
-  <dockerhub-user>/gitlabmcp:latest-amd64
-```
-
-Or with Compose — `compose.yaml` at the repo root is a ready-to-edit example (profile, target GitLab
-instance, and the token as a mounted secret rather than a bare `-e`):
-
-```bash
-cp compose.yaml my-compose.yaml     # edit the image line and GitLab__BaseAddress
-printf '%s' "$YOUR_GITLAB_PAT" > gitlab_token.txt
-docker compose -f my-compose.yaml up -d
-```
-
-### The three knobs that matter
-
-| Env var | Default | Purpose |
+| Surface | Prefix | Purpose |
 |---|---|---|
-| `GitLabMcp__Profile` | `Maintainer` | Which tools/prompts/resources this container advertises: `Maintainer`, `Developer`, `DevOps`, or `FullPermission`. Filtered before `tools/list` — a tool the profile doesn't grant never appears. |
-| `GitLab__BaseAddress` | `https://gitlab.com/api/v4/` | Which GitLab instance to talk to. **Just set it to your instance's own URL** — a self-hosted domain (`https://gitlab.example.com`), a path-prefixed self-hosted install (`https://example.com/gitlab`), or a non-standard port (`https://gitlab.internal:8443`) — the server appends `api/v4/` automatically if it isn't already there. All of these are covered by `tests/GitlabMCP.Tests/Abstractions/GitLabBaseAddressNormalizerTests.cs` and `GitLabGraphQlEndpointTests.cs`. If you do include a path that already contains `api/` but the wrong version (e.g. `.../api/v5/`), that's left alone and fails fast at startup with a clear message instead of being silently rewritten. |
-| `GitLab__AccessToken` | — (required) | A GitLab personal/project access token. Set by `-e`, or mount it as `/run/secrets/GitLab__AccessToken` (Docker/Compose secret) so it never lands in `docker inspect`. |
+| REST v4 | `gitlab_*` | Projects, merge requests, pipelines, repository operations, and admin workflows |
+| GraphQL | `gitlab_graphql_*` | Epic and work-item workflows |
 
-The active profile and GitLab target are logged on startup (never the token) and readable at runtime
-via the `server_info` MCP resource. The GitLab token's own permissions are the real ceiling — a
-profile narrows the tool surface, it cannot widen what the token itself is allowed to do.
+Use REST for broad API coverage and GraphQL for epic/work-item flows.
 
-## Building and testing locally
+## Authentication and runtime inputs
+
+- `GITLAB_TOKEN` (**required**): the only supported authentication input. It is sent through `PRIVATE-TOKEN` for both REST and GraphQL calls.
+- `BASE_URL` (optional): GitLab instance base URL. Defaults to `https://gitlab.com`.
+- `GitLabMcp__Profile` (optional): `Maintainer`, `Developer`, `DevOps`, or `FullPermission` (default: `Maintainer`).
+
+Unsupported authentication modes: OAuth, username/password, and any non-token mode.
+
+Examples for `BASE_URL`:
+
+- GitLab.com: `""`
+- GitLab.com API base: `https://gitlab.com/api/v4/`
+- Self-hosted: `https://gitlab.example.com`
+- Path-prefixed self-hosted: `https://example.com/gitlab`
+
+Set `BASE_URL` to the GitLab target, not the MCP server URL.
+The server normalizes REST calls to `/api/v4/` and derives `/api/graphql` from the same instance.
+The GitLab token is never read from build arguments or baked into the image.
+
+## Docker quick start (HTTP)
 
 ```bash
-dotnet build GitlabMCP.slnx                    # solution is .slnx (XML), not .sln
+export DOCKER_IMAGE="<dockerhub-user>/gitlabmcp:latest-amd64"
+docker run -d --name gitlabmcp -p 9080:9080 \
+  -e GitLabMcp__Profile=Developer \
+  -e ASPNETCORE_ALLOWEDHOSTS="*" \
+  -e GITLAB_TOKEN="$YOUR_GITLAB_TOKEN" \
+  "$DOCKER_IMAGE"
+```
+
+Set `DOCKER_IMAGE` to a published image tag, for example `<dockerhub-user>/gitlabmcp:latest-amd64`.
+
+The default listener is `http://0.0.0.0:9080`.
+For remote access, publish `9080` and use `http://<host>:9080` in your MCP client.
+
+To use a self-hosted GitLab instance, set `-e BASE_URL="https://gitlab.example.com"` on the container.
+
+## Optional container HTTPS (9443)
+
+Enable direct HTTPS by setting a certificate and dual-protocol URLs:
+
+```bash
+docker run -d --name gitlabmcp \
+  -p 9080:9080 -p 9443:9443 \
+  -e ASPNETCORE_URLS="http://0.0.0.0:9080;https://0.0.0.0:9443" \
+  -e ASPNETCORE_Kestrel__Certificates__Default__Path="/https/server.pfx" \
+  -e ASPNETCORE_Kestrel__Certificates__Default__Password="<password>" \
+  -v "$PWD/certs:/https:ro" \
+  -e GITLAB_TOKEN="$YOUR_GITLAB_TOKEN" \
+  "$DOCKER_IMAGE"
+```
+
+If certificate variables are not set, runtime behavior stays HTTP-only.
+
+To keep the token out of process environment inspection, use `compose.yaml`:
+
+```bash
+printf '%s' "$YOUR_GITLAB_TOKEN" > gitlab_token.txt
+export DOCKER_IMAGE="<dockerhub-user>/gitlabmcp:latest-amd64"
+docker compose up -d
+```
+
+The Compose secret is mounted as `/run/secrets/GITLAB_TOKEN`; do not include a trailing newline in the file.
+To enable HTTPS with Compose, set:
+- `ASPNETCORE_URLS=http://0.0.0.0:9080;https://0.0.0.0:9443`
+- `HTTPS_CERT_PATH=/https/server.pfx`
+- `HTTPS_CERT_PASSWORD=<password>`
+
+For internet-facing deployments, protect `9080/9443` with firewall rules and/or a reverse proxy.
+
+## Local development
+
+```bash
+dotnet restore GitlabMCP.slnx
+dotnet build GitlabMCP.slnx
 dotnet test GitlabMCP.slnx
-dotnet run --project src/GitlabMCP             # http://localhost:9080
-docker build -t gitlabmcp:musl .               # the image that ships; see .claude/skills/docker-aot-image
+dotnet run --project src/GitlabMCP
+```
+
+Set environment variables before `dotnet run`:
+
+- Bash: `export GITLAB_TOKEN="..."` and optional `export BASE_URL="https://gitlab.example.com"`
+- PowerShell: `$env:GITLAB_TOKEN = "..."` and optional `$env:BASE_URL = "https://gitlab.example.com"`
+
+## Docker image build
+
+```bash
+docker build -t gitlabmcp:latest-amd64 .
 ```
 
 ## CI/CD
 
-- **`.github/workflows/ci.yml`** — every push/PR to `main`: `dotnet build`+`dotnet test` in Release,
-  then a full `docker build` (linux/amd64) with no push. That Docker build stage runs the real Native
-  AOT publish for `linux-musl-x64` inside the container, so it doubles as the AOT gate on every PR.
-  Needs no secrets, so it runs the same way on a fork's pull request.
-- **`.github/workflows/release.yml`** — push a tag `vX.Y.Z` to cut a release: re-runs the same
-  build+test gate, then builds and pushes the image to Docker Hub as
-  `<user>/gitlabmcp:X.Y.Z-amd64`, `:X.Y.Z`, `:latest-amd64` and `:latest`, then publishes a GitHub
-  Release with auto-generated notes. arm64 is out of scope repo-wide (see `CLAUDE.md`), so every tag
-  is a single linux/amd64 image, never a multi-arch manifest.
+- `ci.yml`: restore, build, test, and Docker validation build.
+- `release.yml`: on tag `vX.Y.Z`, publishes Linux amd64 Docker images and creates a GitHub release.
 
-### Required repository secrets
+Required repository secrets for release publishing:
 
-To let `release.yml` push to Docker Hub, add these under **Settings → Secrets and variables →
-Actions** on this repository:
-
-| Secret | Value |
-|---|---|
-| `DOCKERHUB_USERNAME` | Your Docker Hub username (the image is pushed to `<this>/gitlabmcp`). |
-| `DOCKERHUB_TOKEN` | A Docker Hub **Personal Access Token** with Read & Write scope — [Docker Hub → Account Settings → Security → New Access Token](https://hub.docker.com/settings/security). Do not use your Docker Hub password. |
-
-`ci.yml` needs no secrets at all. `release.yml`'s GitHub Release step uses the built-in
-`GITHUB_TOKEN`, which needs no setup.
+- `DOCKERHUB_USERNAME`
+- `DOCKERHUB_TOKEN`

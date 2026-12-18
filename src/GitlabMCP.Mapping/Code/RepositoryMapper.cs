@@ -1,7 +1,3 @@
-using System.Text;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Code;
-
 namespace GitlabMCP.Mapping.Code;
 
 /// <summary>Projects branch/tag/blame/file/tree DTOs into the owned "code" records.</summary>

@@ -1,5 +1,4 @@
-using GitlabMCP.Abstractions;
-using Xunit;
+using GitlabMCP.Abstractions.Uris;
 
 namespace GitlabMCP.Tests.Abstractions;
 

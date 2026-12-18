@@ -1,6 +1,3 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.Infra;
-
 namespace GitlabMCP.Contracts.Serialization;
 
 /// <summary>

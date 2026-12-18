@@ -1,9 +1,3 @@
-using System.Security.Cryptography;
-using System.Text.Json;
-using GitlabMCP.Contracts.Serialization;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-
 namespace GitlabMCP.Contracts;
 
 /// <summary>

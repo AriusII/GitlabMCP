@@ -1,14 +1,11 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Cicd;
-
 namespace GitlabMCP.Mapping.Cicd;
 
 /// <summary>Projects pipeline and pipeline-schedule DTOs into the owned "cicd" records.</summary>
 public static class PipelineMapper
 {
-    public static PipelineSummary ToSummary(GitLabPipeline pipeline)
+    public static PipelineSummary_ ToSummary(GitLabPipeline pipeline)
     {
-        return new PipelineSummary(
+        return new PipelineSummary_(
             pipeline.Id,
             pipeline.Iid,
             pipeline.ProjectId,

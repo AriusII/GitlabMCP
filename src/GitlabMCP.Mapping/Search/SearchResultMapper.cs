@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Search;
-
 namespace GitlabMCP.Mapping.Search;
 
 /// <summary>
@@ -14,7 +11,7 @@ public static class SearchResultMapper
     public static SearchProjectSummary ToSummary(GitLabProject project)
     {
         return new SearchProjectSummary(
-            project.Id,
+            project.Id ?? 0,
             project.Name,
             project.PathWithNamespace,
             project.Description,

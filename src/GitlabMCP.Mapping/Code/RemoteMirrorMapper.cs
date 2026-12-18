@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Code;
-
 namespace GitlabMCP.Mapping.Code;
 
 /// <summary>Projects push-mirror (<see cref="GitLabRemoteMirror" />) DTOs into the owned "code" records.</summary>

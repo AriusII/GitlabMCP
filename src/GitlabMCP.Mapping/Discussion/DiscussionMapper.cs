@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Discussion;
-
 namespace GitlabMCP.Mapping.Discussion;
 
 /// <summary>

@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Code;
-
 namespace GitlabMCP.Mapping.Code;
 
 /// <summary>Projects protected-branch/tag, push-rule and pull-mirror DTOs into the owned "code" records.</summary>
@@ -9,7 +6,14 @@ public static class ProtectionMapper
     public static AccessLevelSummary ToSummary(GitLabAccessLevel level)
     {
         return new AccessLevelSummary(
-            level.AccessLevel,
+            level.AccessLevel ?? 0,
+            level.AccessLevelDescription);
+    }
+
+    public static AccessLevelSummary ToSummary(GitLabProtectedTagAccessLevel level)
+    {
+        return new AccessLevelSummary(
+            level.AccessLevel ?? 0,
             level.AccessLevelDescription);
     }
 

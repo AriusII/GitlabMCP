@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Code;
-
 namespace GitlabMCP.Mapping.Code;
 
 /// <summary>Projects commit/comment/contributor/status DTOs into the owned "code" records.</summary>
@@ -43,9 +40,9 @@ public static class CommitMapper
             status.Author?.Username);
     }
 
-    public static CommitSummary ToSummary(GitLabCommit commit)
+    public static CommitSummary_ ToSummary(GitLabCommit commit)
     {
-        return new CommitSummary(
+        return new CommitSummary_(
             commit.Id,
             commit.ShortId,
             commit.Title,
@@ -84,12 +81,12 @@ public static class CommitMapper
     /// </summary>
     public static DiffSummary ToSummary(GitLabDiff diff)
     {
-        const int MaxDiffChars = 4000;
+        const int maxDiffChars = 4000;
 
         var text = diff.Diff;
         var truncated = false;
 
-        if (text is not { Length: > MaxDiffChars })
+        if (text is not { Length: > maxDiffChars })
             return new DiffSummary(
                 diff.OldPath,
                 diff.NewPath,
@@ -98,7 +95,7 @@ public static class CommitMapper
                 diff.DeletedFile,
                 text,
                 truncated);
-        text = text[..MaxDiffChars];
+        text = text[..maxDiffChars];
         truncated = true;
 
         return new DiffSummary(

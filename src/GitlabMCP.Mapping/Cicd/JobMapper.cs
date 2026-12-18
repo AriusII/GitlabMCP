@@ -1,14 +1,11 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Cicd;
-
 namespace GitlabMCP.Mapping.Cicd;
 
 /// <summary>Projects job and job-artifact-entry DTOs into the owned "cicd" records.</summary>
 public static class JobMapper
 {
-    public static JobSummary ToSummary(GitLabJob job)
+    public static JobSummary_ ToSummary(GitLabJob job)
     {
-        return new JobSummary(
+        return new JobSummary_(
             job.Id,
             job.Status,
             job.Stage,
@@ -25,7 +22,29 @@ public static class JobMapper
             job.User?.Username,
             job.Pipeline?.Id,
             job.Commit?.ShortId,
-            job.DownstreamPipeline?.Id);
+            null);
+    }
+
+    public static JobSummary_ ToSummary(GitLabBridge bridge)
+    {
+        return new JobSummary_(
+            bridge.Id,
+            bridge.Status,
+            bridge.Stage,
+            bridge.Name,
+            bridge.Ref,
+            bridge.CreatedAt,
+            bridge.StartedAt,
+            bridge.FinishedAt,
+            bridge.Duration,
+            bridge.WebUrl?.ToString(),
+            bridge.AllowFailure,
+            bridge.Coverage,
+            bridge.FailureReason,
+            bridge.User?.Username,
+            bridge.Pipeline?.Id,
+            bridge.Commit?.ShortId,
+            bridge.DownstreamPipeline?.Id);
     }
 
     public static JobArtifactEntrySummary ToSummary(GitLabJobArtifactEntry entry)

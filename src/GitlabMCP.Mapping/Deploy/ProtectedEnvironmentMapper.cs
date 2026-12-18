@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Deploy;
-
 namespace GitlabMCP.Mapping.Deploy;
 
 public static class ProtectedEnvironmentMapper
@@ -28,9 +25,9 @@ public static class ProtectedEnvironmentMapper
             level.GroupInheritanceType);
     }
 
-    private static ApprovalRuleSummary ToSummary(GitLabProtectedEnvironmentApprovalRule rule)
+    private static ApprovalRuleSummary_ ToSummary(GitLabProtectedEnvironmentApprovalRule rule)
     {
-        return new ApprovalRuleSummary(
+        return new ApprovalRuleSummary_(
             rule.Id,
             rule.UserId,
             rule.GroupId,

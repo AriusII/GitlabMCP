@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitlabMCP.GraphQL.Serialization;
 
 /// <summary>

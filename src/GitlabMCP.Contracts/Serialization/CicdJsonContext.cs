@@ -1,6 +1,3 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.Cicd;
-
 namespace GitlabMCP.Contracts.Serialization;
 
 /// <summary>
@@ -11,14 +8,14 @@ namespace GitlabMCP.Contracts.Serialization;
 ///     class/file instead of appending to a shared one.
 /// </summary>
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
-[JsonSerializable(typeof(PipelineSummary))]
+[JsonSerializable(typeof(PipelineSummary_))]
 [JsonSerializable(typeof(PipelineListResult))]
 [JsonSerializable(typeof(PipelineScheduleSummary))]
 [JsonSerializable(typeof(PipelineScheduleListResult))]
 [JsonSerializable(typeof(PipelineDeleteResult))]
 [JsonSerializable(typeof(PipelineScheduleDeleteResult))]
 [JsonSerializable(typeof(PipelineScheduleRunResult))]
-[JsonSerializable(typeof(JobSummary))]
+[JsonSerializable(typeof(JobSummary_))]
 [JsonSerializable(typeof(JobListResult))]
 [JsonSerializable(typeof(JobArtifactEntrySummary))]
 [JsonSerializable(typeof(JobArtifactEntryListResult))]

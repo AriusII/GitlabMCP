@@ -1,14 +1,5 @@
 name: CI
 
-# Every push/PR gets both gates that actually matter for this repo: the managed .NET build+test, and
-# a full Docker build (which is the Native AOT publish gate for linux-musl-x64 — CLAUDE.md's "the real
-# gate" — since the Dockerfile's build stage runs that exact `dotnet publish` inside the container).
-# Neither job needs a secret, so this also runs cleanly on a fork's pull request.
-#
-# Action pins below are the majors verified (2026-09-09) to ship `runs: using: 'node24'` — GitHub retires
-# Node 20 runner support on 2026-09-23, and every one major below that (checkout@v4-6, setup-dotnet@v4-5,
-# cache@v4-5, upload-artifact@v4-6, setup-buildx-action@v1-3, build-push-action@v1-6) is still on node20.
-# Do not downgrade any of these without re-checking that date.
 on:
   push:
     branches: [main]
@@ -23,16 +14,19 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  DOTNET_GLOBAL_JSON: global.json
+
 jobs:
   build-test:
     name: Build & test (Release)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-dotnet@v6
-        # dotnet-version is intentionally omitted: global.json pins the exact SDK (10.0.401) this repo
-        # builds with everywhere else, and setup-dotnet honours it automatically when present.
+      - name: Setup .NET SDK (global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: ${{ env.DOTNET_GLOBAL_JSON }}
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -66,18 +60,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
       - uses: docker/setup-buildx-action@v4
 
-      # No cache-from/cache-to here (DEC-035): the Dockerfile's restore and publish RUN steps share a
-      # NuGet RUN --mount=type=cache — a BuildKit mount, NOT part of either layer's exported filesystem
-      # diff. GitHub's ephemeral runners get a fresh builder every job, so when the gha layer-cache
-      # backend cache-hits the restore layer (skipping its execution) while a later COPY invalidates and
-      # re-runs publish, the mount that restore would have populated is never actually filled in this
-      # builder instance — publish then fails NETSDK1064 ("Package Microsoft.NET.ILLink.Tasks ... was not
-      # found"), reproduced on this exact repo 2026-09-09. Layer caching and cache-mount caching have
-      # independent lifetimes; do not reintroduce cache-from/cache-to for this build without re-reading
-      # docker-aot-image's "Common Pitfalls" table first.
       - name: Build linux/amd64 image
         uses: docker/build-push-action@v7
         with:

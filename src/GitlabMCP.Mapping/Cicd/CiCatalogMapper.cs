@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Cicd;
-
 namespace GitlabMCP.Mapping.Cicd;
 
 /// <summary>Projects a CI/CD Catalog publish result into the owned "cicd" record.</summary>

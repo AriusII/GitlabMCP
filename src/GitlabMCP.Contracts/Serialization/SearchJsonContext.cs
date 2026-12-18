@@ -1,6 +1,3 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.Search;
-
 namespace GitlabMCP.Contracts.Serialization;
 
 /// <summary>

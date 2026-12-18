@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Infra;
-
 namespace GitlabMCP.Mapping.Infra;
 
 /// <summary>

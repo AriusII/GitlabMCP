@@ -113,4 +113,13 @@ internal static class WorkItemQueries
                                             }
                                           }
                                           """;
+
+    public const string GetWorkItemById = """
+                                           query GetWorkItemById($id: WorkItemID!) {
+                                             workItem(id: $id) {
+                                               id
+                                               workItemType { id name }
+                                             }
+                                           }
+                                           """;
 }

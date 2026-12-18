@@ -1,6 +1,3 @@
-using System.Text.Json;
-using ModelContextProtocol;
-
 namespace GitlabMCP.Contracts.Serialization;
 
 /// <summary>

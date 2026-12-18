@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Cicd;
-
 namespace GitlabMCP.Mapping.Cicd;
 
 /// <summary>Projects pipeline test-report DTOs into the owned "cicd" records.</summary>

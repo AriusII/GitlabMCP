@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Deploy;
-
 namespace GitlabMCP.Mapping.Deploy;
 
 public static class DeployKeyMapper
@@ -15,7 +12,7 @@ public static class DeployKeyMapper
             key.CanPush,
             key.CreatedAt,
             key.ExpiresAt,
-            key.ProjectsWithWriteAccess?.PathWithNamespace,
-            key.ProjectsWithReadonlyAccess?.PathWithNamespace);
+            key.ProjectsWithWriteAccess?.Select(project => project.PathWithNamespace).FirstOrDefault(),
+            key.ProjectsWithReadonlyAccess?.Select(project => project.PathWithNamespace).FirstOrDefault());
     }
 }

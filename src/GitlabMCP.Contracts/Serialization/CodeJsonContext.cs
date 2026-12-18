@@ -1,6 +1,3 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.Code;
-
 namespace GitlabMCP.Contracts.Serialization;
 
 /// <summary>
@@ -22,7 +19,7 @@ namespace GitlabMCP.Contracts.Serialization;
 [JsonSerializable(typeof(ContributorListResult))]
 [JsonSerializable(typeof(CommitStatusSummary))]
 [JsonSerializable(typeof(CommitStatusListResult))]
-[JsonSerializable(typeof(CommitSummary))]
+[JsonSerializable(typeof(CommitSummary_))]
 [JsonSerializable(typeof(CommitListResult))]
 [JsonSerializable(typeof(CommitDetailSummary))]
 [JsonSerializable(typeof(DiffSummary))]

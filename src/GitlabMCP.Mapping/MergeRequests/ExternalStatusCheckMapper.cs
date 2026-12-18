@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.MergeRequests;
-
 namespace GitlabMCP.Mapping.MergeRequests;
 
 public static class ExternalStatusCheckMapper

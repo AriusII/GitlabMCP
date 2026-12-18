@@ -1,7 +1,3 @@
-using System.Text.Json;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Admin;
-
 namespace GitlabMCP.Mapping.Admin;
 
 /// <summary>
@@ -177,7 +173,7 @@ public static class AdminMapper
     public static LicenseRefreshResult ToSummary(GitLabLicenseRefreshResult result)
     {
         return new LicenseRefreshResult(
-            result.Success.HasValue && result.Success.Value.ValueKind == JsonValueKind.True);
+            result.Success is { ValueKind: JsonValueKind.True });
     }
 
     private static (string? Name, string? Company) ReadLicensee(JsonElement? licensee)

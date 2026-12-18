@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Packages;
-
 namespace GitlabMCP.Mapping.Packages;
 
 /// <summary>Projects <see cref="GitLabDebianDistribution" /> into the owned <see cref="DebianDistributionSummary" />.</summary>
