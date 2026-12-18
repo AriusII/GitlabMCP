@@ -9,7 +9,7 @@ namespace GitlabMCP.Contracts.Serialization;
 ///     <c>GitLabJson.Options.TypeInfoResolverChain</c> alongside the other per-domain contexts.
 ///     Includes the full server-api-surface contract (separate REST and GraphQL lists) to keep resource
 ///     serialization complete as that shape evolves.
-///     GitLab-content-bearing resources (issue/merge_request/epic, under <c>GitlabMCP.Tools.Resources</c>)
+///     GitLab-content-bearing resources (issue/merge_request/epic, under <c>GitlabMCP.Resources</c>)
 ///     reuse existing tool-domain record types and need no entries here.
 /// </summary>
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]

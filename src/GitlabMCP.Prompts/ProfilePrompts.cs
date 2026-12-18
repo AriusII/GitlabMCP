@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Prompts;
 
 [McpServerPromptType]
 public sealed class ProfilePrompts

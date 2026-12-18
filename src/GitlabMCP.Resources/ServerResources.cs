@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools.Resources;
+namespace GitlabMCP.Resources;
 
 /// <summary>
 ///     Server-authored structural resources (DEC-029) — never GitLab content, never wrapped via

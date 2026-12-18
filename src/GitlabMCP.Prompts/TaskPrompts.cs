@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Prompts;
 
 /// <summary>
 ///     Task-oriented guided workflows (DEC-030), one level more specific than <see cref="ProfilePrompts" />'s

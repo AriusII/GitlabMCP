@@ -2,11 +2,16 @@ services:
   gitlabmcp:
     image: ${DOCKER_IMAGE:-gitlabmcp:latest-amd64}
     ports:
-      - "${HOST_BIND:-0.0.0.0}:9080:9080"
+      - "${HOST_BIND:-0.0.0.0}:${HOST_HTTP_PORT:-9080}:9080"
+      - "${HOST_BIND:-0.0.0.0}:${HOST_HTTPS_PORT:-9443}:9443"
     environment:
-      ASPNETCORE_URLS: "http://0.0.0.0:9080"
+      ASPNETCORE_URLS: "${ASPNETCORE_URLS:-http://0.0.0.0:9080}"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: "${HTTPS_CERT_PATH:-}"
+      ASPNETCORE_Kestrel__Certificates__Default__Password: "${HTTPS_CERT_PASSWORD:-}"
       BASE_URL: ${BASE_URL:-}
       ASPNETCORE_ALLOWEDHOSTS: "*"
+    volumes:
+      - ./certs:/https:ro
     secrets:
       - GITLAB_TOKEN
     restart: unless-stopped

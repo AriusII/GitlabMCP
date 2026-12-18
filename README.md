@@ -3,36 +3,38 @@
 [![CI](https://github.com/AriusII/GitlabMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/AriusII/GitlabMCP/actions/workflows/ci.yml)
 [![Release](https://github.com/AriusII/GitlabMCP/actions/workflows/release.yml/badge.svg)](https://github.com/AriusII/GitlabMCP/actions/workflows/release.yml)
 
-GitLabMCP is a developer-facing MCP server for GitLab REST v4 and GraphQL workflows.
-It is implemented with C# 15, .NET 11, Native AOT, and profile-gated tools, prompts, and resources.
-The underlying GitLab client package is `GitLab.Client` 19.6.4.
+GitLabMCP is a developer-focused MCP server for GitLab.
+It exposes a REST v4 tool surface and a GraphQL tool surface, powered by `.NET 11` and `GitLab.Client 19.6.4`.
 
 ## MCP tool surfaces
 
-- `gitlab_*` exposes GitLab REST v4 operations.
-- `gitlab_graphql_*` exposes GraphQL operations, currently for epic and work-item workflows.
+| Surface | Prefix | Purpose |
+|---|---|---|
+| REST v4 | `gitlab_*` | Projects, merge requests, pipelines, repository operations, and admin workflows |
+| GraphQL | `gitlab_graphql_*` | Epic and work-item workflows |
 
-Both surfaces use the same configured GitLab instance and the same authentication input.
+Use REST for broad API coverage and GraphQL for epic/work-item flows.
 
-## Runtime inputs
+## Authentication and runtime inputs
 
-- `GITLAB_TOKEN` (required): A GitLab token (personal or project). It is the only supported authentication input and is sent through the `PRIVATE-TOKEN` header for both REST and GraphQL requests. OAuth, username/password, and other auth modes are not accepted.
-- `BASE_URL` (optional): The GitLab instance URL. Leave it empty or omit it to use `https://gitlab.com`.
-- `GitLabMcp__Profile` (optional): `Maintainer`, `Developer`, `DevOps`, or `FullPermission`. Defaults to `Maintainer`.
+- `GITLAB_TOKEN` (**required**): the only supported authentication input. It is sent through `PRIVATE-TOKEN` for both REST and GraphQL calls.
+- `BASE_URL` (optional): GitLab instance base URL. Defaults to `https://gitlab.com`.
+- `GitLabMcp__Profile` (optional): `Maintainer`, `Developer`, `DevOps`, or `FullPermission` (default: `Maintainer`).
 
-Examples of `BASE_URL`:
+Unsupported authentication modes: OAuth, username/password, and any non-token mode.
+
+Examples for `BASE_URL`:
 
 - GitLab.com: `""`
 - GitLab.com API base: `https://gitlab.com/api/v4/`
 - Self-hosted: `https://gitlab.example.com`
 - Path-prefixed self-hosted: `https://example.com/gitlab`
 
-Set `BASE_URL` to a GitLab instance base URL, not the MCP server URL.
-The server normalizes the value to `/api/v4/` for REST and derives `/api/graphql` (or the equivalent path beneath a path-prefixed instance) for GraphQL.
-For example, `https://gitlab.example.com` becomes `https://gitlab.example.com/api/v4/` and `https://example.com/gitlab` becomes `https://example.com/gitlab/api/v4/`.
+Set `BASE_URL` to the GitLab target, not the MCP server URL.
+The server normalizes REST calls to `/api/v4/` and derives `/api/graphql` from the same instance.
 The GitLab token is never read from build arguments or baked into the image.
 
-## Quick start (Docker)
+## Docker quick start (HTTP)
 
 ```bash
 export DOCKER_IMAGE="<dockerhub-user>/gitlabmcp:latest-amd64"
@@ -45,11 +47,27 @@ docker run -d --name gitlabmcp -p 9080:9080 \
 
 Set `DOCKER_IMAGE` to a published image tag, for example `<dockerhub-user>/gitlabmcp:latest-amd64`.
 
-The container listens on `0.0.0.0:9080`. For a remote Docker host, publish port `9080` and configure your MCP client with the host's HTTP base URL, for example `http://gitlabmcp.example.com:9080`.
-Restrict port `9080` at the firewall or place the service behind HTTPS reverse proxy/TLS termination when exposing it outside a trusted network.
+The default listener is `http://0.0.0.0:9080`.
+For remote access, publish `9080` and use `http://<host>:9080` in your MCP client.
 
 To use a self-hosted GitLab instance, set `-e BASE_URL="https://gitlab.example.com"` on the container.
-`BASE_URL` controls the GitLab API destination and is independent of the MCP listener URL; the container does not need a public URL for GitLab API calls.
+
+## Optional container HTTPS (9443)
+
+Enable direct HTTPS by setting a certificate and dual-protocol URLs:
+
+```bash
+docker run -d --name gitlabmcp \
+  -p 9080:9080 -p 9443:9443 \
+  -e ASPNETCORE_URLS="http://0.0.0.0:9080;https://0.0.0.0:9443" \
+  -e ASPNETCORE_Kestrel__Certificates__Default__Path="/https/server.pfx" \
+  -e ASPNETCORE_Kestrel__Certificates__Default__Password="<password>" \
+  -v "$PWD/certs:/https:ro" \
+  -e GITLAB_TOKEN="$YOUR_GITLAB_TOKEN" \
+  "$DOCKER_IMAGE"
+```
+
+If certificate variables are not set, runtime behavior stays HTTP-only.
 
 To keep the token out of process environment inspection, use `compose.yaml`:
 
@@ -60,7 +78,12 @@ docker compose up -d
 ```
 
 The Compose secret is mounted as `/run/secrets/GITLAB_TOKEN`; do not include a trailing newline in the file.
-For remote Docker Compose deployment, set `BASE_URL` in `compose.yaml` to the reachable GitLab instance base URL and publish `9080` through the host firewall or a trusted reverse proxy.
+To enable HTTPS with Compose, set:
+- `ASPNETCORE_URLS=http://0.0.0.0:9080;https://0.0.0.0:9443`
+- `HTTPS_CERT_PATH=/https/server.pfx`
+- `HTTPS_CERT_PASSWORD=<password>`
+
+For internet-facing deployments, protect `9080/9443` with firewall rules and/or a reverse proxy.
 
 ## Local development
 

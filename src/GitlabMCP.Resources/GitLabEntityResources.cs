@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools.Resources;
+namespace GitlabMCP.Resources;
 
 /// <summary>
 ///     Templated resources addressing a single GitLab entity by URI (DEC-029) — lets an MCP client attach
