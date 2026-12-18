@@ -1,16 +1,3 @@
-using System.ComponentModel;
-using System.Globalization;
-using System.Text.Json;
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.Deploy;
-using GitlabMCP.Mapping.Deploy;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>
@@ -372,7 +359,7 @@ public sealed class DeployTools(
         string? description = null,
         CancellationToken cancellationToken = default)
     {
-        var request = new CreateRunnerControllerTokenRequest { Description = description };
+        var request = new CreateRunnerControllerTokenRequest { Description = description ?? string.Empty };
         var token = await runnerControllers.CreateTokenAsync(runnerControllerId, request, cancellationToken);
         return GitLabContent.Wrap(RunnerControllerMapper.ToTokenSummary(token),
             "runner_controllers/:id/tokens (create)");

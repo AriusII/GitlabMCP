@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A GitLab-only MCP server: C# 14 / .NET 10, Native AOT, shipped as a Docker image, speaking MCP over HTTP. It wraps the `GitLab.Client` NuGet package and exposes GitLab's API to MCP clients as a **profile-gated** tool surface (see *Profiles*).
+A GitLab-only MCP server: C# 15 / .NET 11, Native AOT, shipped as a Docker image, speaking MCP over HTTP. It wraps `GitLab.Client` 19.6.4 and exposes GitLab's API to MCP clients as a **profile-gated** tool surface (see *Profiles*).
 
 **Current state: implemented and verified.** The template is gone. The solution is seven `src/*` projects (DEC-018) implementing **731 tools** (722 REST across 13 domains, 7 GraphQL epic/work-item tools, 1 canary — the full original 722-tool research catalog, DEC-025's 180-tool slice plus its entire 542-tool backlog, both now implemented), **9 prompts** (3 per-profile guides plus 6 task-oriented workflows, DEC-030), and **2 direct + 7 templated resources** (server metadata plus one-entity-by-URI reads for issues/MRs/epics/files/wiki pages/pipelines/releases, DEC-028/DEC-029/DEC-031), profile gating (now covering all three primitive kinds), error mapping (tools and resources alike), and the full GitLab/GraphQL client wiring. `docs/architecture.md` is the up-to-date shape reference and `docs/tool-catalog.md` the tool list — both reflect what is actually in the tree, not intent. Verified this session: `dotnet build GitlabMCP.slnx` is 0 warnings/0 errors; every tool was `tools/call`-ed at least once against a running server with zero SDK-redacted failures; `dotnet publish -c Release -r win-x64` and `docker build` for `linux-musl-x64` are both 0 IL2xxx/IL3xxx warnings and the resulting binary/container both answer real MCP traffic, including `resources/read` and `prompts/get`; golden per-profile snapshots for all four primitive kinds live in `tests/snapshots/`. `docs/tool-catalog-backlog.json` is now historical — every candidate it listed is implemented (DEC-025/DEC-029). `tests/GitlabMCP.Tests/` is a real, building, passing xUnit project (37 tests) — `GitlabMCP.slnx` referenced it before the project files existed; that gap is closed. GitHub Actions CI/CD (DEC-032) is live: `ci.yml` gates every push/PR with build+test+a no-push Docker/AOT build, `release.yml` publishes versioned `version-amd64`/`version`/`latest-amd64`/`latest` images to Docker Hub on a `vX.Y.Z` tag. The GitLab target (`GitLab:BaseAddress`, default `https://gitlab.com/api/v4/`) already supported self-hosted/custom-domain/path-prefixed instances at the config layer — now covered by tests and documented in `README.md` and `compose.yaml`.
 
 `DECISIONS.md` (the decision log — record decisions there, never inline in a skill) and eight project skills plus four agents under `.claude/` specify this architecture in detail. **Read the relevant skill before working in its area** — they carry verified command output, measured baselines and settled contracts that this file only summarises. Several skills/agents still describe the pre-implementation, single-project state or an open decision DECISIONS.md has since closed (DEC-004, DEC-011, DEC-018 in particular) — where a skill and DECISIONS.md disagree on a *choice*, DECISIONS.md wins; the skill still owns the *mechanism*. `.claude/skills/`: `mcp-tool-authoring` (the flagship — how to write a tool), `mcp-prompts-and-resources`, `gitlab-client-navigation`, `mcp-profile-gating`, `mcp-untrusted-content`, `aot-publish-gate`, `mcp-server-smoke-test`, `docker-aot-image`. `.claude/agents/`: `gitlab-mcp-tool-builder`, `gitlab-mcp-reviewer`, `gitlab-api-scout`, `aot-gatekeeper`.
 
-The MCP package is `ModelContextProtocol.AspNetCore` **2.2.0**. This was bumped from 2.1.0 by an agent rather than by a deliberate decision — see `DECISIONS.md`; it builds and AOT-publishes clean, and the skills are verified against 2.2.0.
+The MCP packages are `ModelContextProtocol.AspNetCore` and `ModelContextProtocol.Core` **2.4.1**.
 
 ## Commands
 
@@ -34,7 +34,7 @@ Manual MCP smoke test: `GitlabMCP.http` posts a `tools/call` JSON-RPC request at
 
 `tests/GitlabMCP.Tests/` exists and is wired into `GitlabMCP.slnx` — nothing is discovered implicitly there, so any *new* test project needs the same explicit `<Project Path="..."/>` entry. It carries pure unit tests only (`ResolveProfile`/`ResolveVersion`, `Grant.IsVisibleIn`, `GitLabGraphQlEndpoint.Resolve` against gitlab.com/self-hosted/path-prefixed/non-standard-port bases) — no DI container, no live GitLab, nothing that needs a network. `tests/snapshots/<profile>.tools.txt` / `.prompts.txt` / `.resources.txt` / `.resource_templates.txt` are the DEC-014 golden lists, captured from a live `tools/list`/`prompts/list`/`resources/list`/`resources/templates/list` against each profile — a manual, not CI-automated, artifact (DEC-032).
 
-**`global.json` pins the exact SDK** (`10.0.401`, `rollForward: latestFeature`) so a local build, the Docker build stage, and GitHub Actions all resolve the same toolchain.
+**`global.json` pins the exact SDK** (`11.0.101`, `rollForward: latestFeature`) so a local build, the Docker build stage, and GitHub Actions all resolve the same toolchain.
 
 ## Native AOT rules
 
@@ -47,10 +47,10 @@ Manual MCP smoke test: `GitlabMCP.http` posts a `tools/call` JSON-RPC request at
 
 ## The GitLab.Client dependency
 
-Package id is **`GitLab.Client`** (capital L) by AriusII, `net10.0`, itself AOT/trim-clean. Referenced from `GitlabMCP.Mapping`, `GitlabMCP.GraphQL` and `GitlabMCP.Tools` (Central Package Management — the version is pinned once in `Directory.Packages.props`).
+Package id is **`GitLab.Client`** (capital L) by AriusII, version 19.6.4. The projects target `net11.0` and reference the package from `GitlabMCP.Mapping`, `GitlabMCP.GraphQL`, and `GitlabMCP.Tools`.
 
 - Registration: `services.AddGitLabClient(options => ...)` or `services.AddGitLabClient(configuration, "GitLab")` (source-generated config binder, AOT-safe). Returns an `IHttpClientBuilder`, so resilience handlers chain onto it.
-- `GitLabClientOptions`: `BaseAddress` (defaults to `https://gitlab.com/api/v4/`, **trailing slash required**), `AccessToken`, `AuthenticationMode` (`PersonalAccessToken` → `PRIVATE-TOKEN`, `OAuthBearer`, `JobToken`), `UserAgent`, `Timeout`.
+- `GitLabClientOptions`: `BaseAddress` (defaults to `https://gitlab.com/api/v4/`, **trailing slash required**), `AccessToken`, `AuthenticationMode`, `UserAgent`, `Timeout`. **For this server runtime, AuthenticationMode is fixed to `PersonalAccessToken` (`PRIVATE-TOKEN`)**; other mode values are invalid startup config.
 - **143 resource clients** in `GitLab.Client.Abstractions`, each reachable two ways: off the root `IGitLabClient` (`gitLab.Projects`) *and* independently injectable (`IProjectsClient`). Inject the narrow interfaces — it keeps the profile boundary visible in the constructor.
 - Errors: hierarchy rooted at `GitLabApiException` — `GitLabAuthentication` (401), `Forbidden` (403), `NotFound` (404), `Conflict` (409), `Validation` (400/422, carries per-field errors), `RateLimitExceeded` (429, carries `RetryAfter`), `Server` (5xx). Transport failures stay as raw `HttpRequestException`; cancellation as `OperationCanceledException`. Mapping these onto MCP error responses is a cross-cutting concern — do it once, not per tool.
 - Lists return `IAsyncEnumerable<T>` following `Link: rel="next"`. Tools must bound them (take/limit) rather than enumerating to completion — an unbounded enumeration is an unbounded token bill for the caller.
@@ -87,7 +87,7 @@ Design points, now decided — see `DECISIONS.md` for the reasoning behind each:
 
 - Tool classes live under `Tools/`, marked `[McpServerToolType]`, methods `[McpServerTool]` with a `[Description]` on the method **and every parameter** — these descriptions are the entire contract the model sees, so write them for a caller who cannot read the GitLab docs.
 - Prefer instance methods with constructor-injected `I*Client` interfaces; the SDK constructs an instance per invocation from DI.
-- HTTP transport runs `Stateless = true` (`Program.cs`). In 2.2.0 that boolean is a convenience proxy over the three-valued `HttpServerTransportOptions.SessionMode` (`Stateless` = default, `Stateful`, `StatefulForInitializeClients`) — both write the same underlying value, so the last assignment wins if you set both. Keep stateless unless sampling/elicitation is actually needed: it is what makes horizontal scaling in Docker trivial, and per-request profile gating depends on it.
+- HTTP transport runs `Stateless = true` (`Program.cs`). In MCP 2.4.1 that boolean is a convenience proxy over the three-valued `HttpServerTransportOptions.SessionMode` (`Stateless` = default, `Stateful`, `StatefulForInitializeClients`) — both write the same underlying value, so the last assignment wins if you set both. Keep stateless unless sampling/elicitation is actually needed: it is what makes horizontal scaling in Docker trivial, and per-request profile gating depends on it.
 
 ## Docker
 

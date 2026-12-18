@@ -1,9 +1,3 @@
-using System.ComponentModel;
-using GitlabMCP.Abstractions;
-using GitlabMCP.Contracts.Common;
-using Microsoft.Extensions.Options;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>

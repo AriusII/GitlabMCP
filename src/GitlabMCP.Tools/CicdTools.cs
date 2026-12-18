@@ -1,15 +1,3 @@
-using System.ComponentModel;
-using System.Globalization;
-using System.Text.Json;
-using GitLab.Client.Abstractions;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.Cicd;
-using GitlabMCP.Mapping.Cicd;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>
@@ -86,7 +74,7 @@ public sealed class CicdTools(
             PerPage = Math.Min(limit + 1, MaxLimit)
         };
 
-        List<PipelineSummary> collected = [];
+        List<PipelineSummary_> collected = [];
         var truncated = false;
 
         await foreach (var pipeline in pipelines.ListForCurrentUserAsync(options, cancellationToken))
@@ -120,7 +108,7 @@ public sealed class CicdTools(
         ValidateLimit(limit);
         var options = new JobListOptions { Scope = scope, Ref = refName, PerPage = Math.Min(limit + 1, MaxLimit) };
 
-        List<JobSummary> collected = [];
+        List<JobSummary_> collected = [];
         var truncated = false;
 
         await foreach (var job in jobs.ListAsync(project, options, cancellationToken))
@@ -156,7 +144,7 @@ public sealed class CicdTools(
         var options = new PipelineScheduleRunListOptions
             { Scope = scope, Status = status, PerPage = Math.Min(limit + 1, MaxLimit) };
 
-        List<PipelineSummary> collected = [];
+        List<PipelineSummary_> collected = [];
         var truncated = false;
 
         await foreach (var pipeline in pipelineSchedules.ListPipelinesAsync(project, pipelineScheduleId, options,
@@ -403,7 +391,7 @@ public sealed class CicdTools(
         ValidateLimit(limit);
         var options = new TriggerJobListOptions { Scope = scope, PerPage = Math.Min(limit + 1, MaxLimit) };
 
-        List<JobSummary> collected = [];
+        List<JobSummary_> collected = [];
         var truncated = false;
 
         await foreach (var job in pipelines.ListTriggerJobsAsync(project, pipelineId, options, cancellationToken))
@@ -434,7 +422,7 @@ public sealed class CicdTools(
     {
         ValidateLimit(limit);
 
-        List<JobSummary> collected = [];
+        List<JobSummary_> collected = [];
         var truncated = false;
 
         await foreach (var job in jobs.ListForPipelineAsync(project, pipelineId, cancellationToken))
@@ -478,7 +466,7 @@ public sealed class CicdTools(
             PerPage = Math.Min(limit + 1, MaxLimit)
         };
 
-        List<PipelineSummary> collected = [];
+        List<PipelineSummary_> collected = [];
         var truncated = false;
 
         await foreach (var pipeline in pipelines.ListAsync(project, options, cancellationToken))
@@ -1601,7 +1589,7 @@ public sealed class CicdTools(
             _ => throw new McpException($"variableType must be \"env_var\" or \"file\", got \"{variableType}\".")
         };
 
-        var request = new CreateVariableRequest
+        var request = new CreateInstanceVariableRequest
         {
             Key = key,
             Value = value,
@@ -1639,7 +1627,7 @@ public sealed class CicdTools(
         string? description = null,
         CancellationToken cancellationToken = default)
     {
-        var request = new UpdateVariableRequest
+        var request = new UpdateInstanceVariableRequest
         {
             Value = value,
             VariableType = NormalizeOptionalVariableType(variableType),

@@ -1,11 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
-    <!--
-      No RuntimeIdentifier(s), no PublishAot here — Directory.Build.targets' GitlabMCP_ForbidRidOnLibraries
-      guard rail would reject one anyway. This project is never published, only built and run by
-      `dotnet test` (CLAUDE.md's Commands section). Directory.Build.props already excludes any project
-      whose name ends in ".Tests" from IsAotCompatible, so none of the analyzer noise below applies here.
-    -->
     <PropertyGroup>
         <IsPackable>false</IsPackable>
         <IsPublishable>false</IsPublishable>
@@ -25,10 +18,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- Abstractions: McpProfile/Grant/GitLabMcpOptions — pure, dependency-free (DEC-004/DEC-005/DEC-006). -->
         <ProjectReference Include="..\..\src\GitlabMCP.Abstractions\GitlabMCP.Abstractions.csproj"/>
-        <!-- GraphQL: GitLabGraphQlEndpoint.Resolve — the self-hosted/custom-domain URL derivation logic. -->
         <ProjectReference Include="..\..\src\GitlabMCP.GraphQL\GitlabMCP.GraphQL.csproj"/>
     </ItemGroup>
-
 </Project>

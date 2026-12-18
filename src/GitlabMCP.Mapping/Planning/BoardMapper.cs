@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Planning;
-
 namespace GitlabMCP.Mapping.Planning;
 
 public static class BoardMapper
@@ -8,7 +5,7 @@ public static class BoardMapper
     public static BoardSummary ToSummary(GitLabBoard board)
     {
         return new BoardSummary(
-            board.Id,
+            board.Id ?? 0,
             board.Name,
             board.Weight,
             board.HideBacklogList,
@@ -19,7 +16,7 @@ public static class BoardMapper
     public static BoardColumnSummary ToColumnSummary(GitLabBoardList list)
     {
         return new BoardColumnSummary(
-            list.Id,
+            list.Id ?? 0,
             list.Position,
             list.Label?.Name,
             list.Milestone?.Title,
@@ -36,7 +33,7 @@ public static class BoardMapper
     public static BoardDetail ToDetail(GitLabBoard board)
     {
         return new BoardDetail(
-            board.Id,
+            board.Id ?? 0,
             board.Name,
             board.Weight,
             board.HideBacklogList,

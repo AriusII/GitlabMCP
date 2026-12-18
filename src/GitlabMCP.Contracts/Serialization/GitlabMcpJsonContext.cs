@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.Common;
-using GitlabMCP.Contracts.Epics;
-
 namespace GitlabMCP.Contracts.Serialization;
 
 /// <summary>

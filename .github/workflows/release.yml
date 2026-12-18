@@ -1,23 +1,10 @@
 name: Release
 
-# Tag a commit "vX.Y.Z" to cut a release: re-run the same build+test gate as CI, then build and push
-# the linux/amd64 image to Docker Hub under version:arch-shaped tags, then publish a GitHub Release.
-# Manual re-runs (workflow_dispatch) republish whatever ref they're run against under the SAME tags —
-# useful to recover from a registry hiccup without cutting a new version.
-#
-# Action pins below are the majors verified (2026-09-09) to ship `runs: using: 'node24'` — GitHub retires
-# Node 20 runner support on 2026-09-23, and every one major below that (checkout@v4-6, setup-dotnet@v4-5,
-# cache@v4-5, login-action@v1-3, setup-buildx-action@v1-3, build-push-action@v1-6) is still on node20.
-# Do not downgrade any of these without re-checking that date.
 on:
   push:
     tags: ["v*.*.*"]
   workflow_dispatch:
 
-# Never cancel-in-progress here, unlike ci.yml — docker-release actually pushes (push: true below), so
-# an auto-cancelled in-flight run could leave the mutable "latest"/"latest-amd64" tags on the registry
-# pointed at whichever of two overlapping runs happened to finish last, not the intended one. Serialize
-# instead of cancelling: a second push/dispatch queues behind the first rather than racing it.
 concurrency:
   group: release-${{ github.workflow }}
   cancel-in-progress: false
@@ -31,7 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
       - uses: actions/setup-dotnet@v6
 
       - name: Cache NuGet packages
@@ -60,12 +46,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Tag push -> "v1.2.3" -> version "1.2.3". workflow_dispatch on a non-tag ref has no leading "v"
-      # to strip and gets a short-sha dev tag instead, so a manual run never collides with a real release.
-      # DOCKERHUB_USERNAME is read through env: (not spliced via ${{ }} into the script body) and re-masked
-      # after the lowercase transform, because GitHub's log redaction only matches a secret's original,
-      # untransformed value — a case-folded copy of a secret is otherwise NOT redacted (adversarial review
-      # finding, DEC-032).
       - name: Compute version and image ref
         id: meta
         env:
@@ -88,19 +68,12 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # No cache-from/cache-to (DEC-035): the Dockerfile's restore and publish steps share a NuGet
-      # RUN --mount=type=cache, which is not part of either layer's exported diff. On GitHub's ephemeral
-      # runners, a gha-cache-hit on the restore layer (execution skipped) followed by a live publish run
-      # leaves the publish step's mount empty -> NETSDK1064. Do not reintroduce this without re-reading
-      # docker-aot-image's "Common Pitfalls" table — reproduced on this exact repo 2026-09-09.
       - name: Build and push linux/amd64 image
         uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64
           push: true
-          # A flat single-platform manifest, not an OCI index wrapping a provenance attestation — keeps
-          # every pulled tag a plain image, which is what "version:arch" is promising the puller.
           provenance: false
           build-args: |
             RID=linux-musl-x64
@@ -122,7 +95,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # full history so --generate-notes can diff against the previous tag
+          fetch-depth: 0
 
       - name: Create release
         env:

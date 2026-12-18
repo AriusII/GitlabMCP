@@ -1,6 +1,3 @@
-using GitlabMCP.Contracts.Epics;
-using GitlabMCP.GraphQL.Operations.WorkItems;
-
 namespace GitlabMCP.Mapping.Epics;
 
 /// <summary>

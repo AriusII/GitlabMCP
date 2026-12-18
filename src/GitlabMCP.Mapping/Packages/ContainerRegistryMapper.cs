@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Packages;
-
 namespace GitlabMCP.Mapping.Packages;
 
 /// <summary>Projects <see cref="GitLabRegistryRepository" /> into the owned <see cref="ContainerRepositorySummary" />.</summary>

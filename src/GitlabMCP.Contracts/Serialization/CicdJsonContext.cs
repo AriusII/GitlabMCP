@@ -1,5 +1,5 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.Cicd;
+using JobSummary = GitlabMCP.Contracts.Cicd.JobSummary;
+using PipelineSummary = GitlabMCP.Contracts.Cicd.PipelineSummary;
 
 namespace GitlabMCP.Contracts.Serialization;
 

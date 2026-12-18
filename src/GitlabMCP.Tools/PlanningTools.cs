@@ -1,15 +1,3 @@
-using System.ComponentModel;
-using System.Globalization;
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.Planning;
-using GitlabMCP.Mapping.Planning;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>
@@ -541,8 +529,8 @@ public sealed class PlanningTools(
         RequireExactlyOneScope(project, group);
 
         var issueStream = project is not null
-            ? milestones.ListIssuesAsync(project, milestoneId, cancellationToken)
-            : milestones.ListIssuesForGroupAsync(group!, milestoneId, cancellationToken);
+            ? milestones.ListIssuesAsync(project, milestoneId, new MilestoneIssuableListOptions(), cancellationToken)
+            : milestones.ListIssuesForGroupAsync(group!, milestoneId, new MilestoneIssuableListOptions(), cancellationToken);
 
         List<IssueSummary> collected = [];
         var truncated = false;
@@ -1601,8 +1589,8 @@ public sealed class PlanningTools(
         RequireExactlyOneScope(project, group);
 
         var mergeRequestStream = project is not null
-            ? milestones.ListMergeRequestsAsync(project, milestoneId, cancellationToken)
-            : milestones.ListMergeRequestsForGroupAsync(group!, milestoneId, cancellationToken);
+            ? milestones.ListMergeRequestsAsync(project, milestoneId, new MilestoneIssuableListOptions(), cancellationToken)
+            : milestones.ListMergeRequestsForGroupAsync(group!, milestoneId, new MilestoneIssuableListOptions(), cancellationToken);
 
         List<RelatedMergeRequestSummary> collected = [];
         var truncated = false;
@@ -1965,7 +1953,7 @@ public sealed class PlanningTools(
             ? await subscriptions.SubscribeToMergeRequestAsync(project, mergeRequestIid, cancellationToken)
             : await subscriptions.UnsubscribeFromMergeRequestAsync(project, mergeRequestIid, cancellationToken);
 
-        return GitLabContent.Wrap(MergeRequestMapper.ToSubscriptionResult(mergeRequest),
+        return GitLabContent.Wrap(GitlabMCP.Mapping.Planning.MergeRequestMapper.ToSubscriptionResult(mergeRequest),
             "projects/:id/merge_requests/:iid/subscribe");
     }
 
@@ -1990,18 +1978,23 @@ public sealed class PlanningTools(
     {
         RequireExactlyOneScope(project, group);
 
-        var label = (project is not null, subscribe) switch
+        LabelSummary labelSummary;
+        if (project is not null)
         {
-            (true, true) =>
-                await subscriptions.SubscribeToProjectLabelAsync(project!, labelIdOrName, cancellationToken),
-            (true, false) => await subscriptions.UnsubscribeFromProjectLabelAsync(project!, labelIdOrName,
-                cancellationToken),
-            (false, true) => await subscriptions.SubscribeToGroupLabelAsync(group!, labelIdOrName, cancellationToken),
-            (false, false) => await subscriptions.UnsubscribeFromGroupLabelAsync(group!, labelIdOrName,
-                cancellationToken)
-        };
+            var label = subscribe
+                ? await subscriptions.SubscribeToProjectLabelAsync(project, labelIdOrName, cancellationToken)
+                : await subscriptions.UnsubscribeFromProjectLabelAsync(project, labelIdOrName, cancellationToken);
+            labelSummary = LabelMapper.ToSummary(label);
+        }
+        else
+        {
+            var label = subscribe
+                ? await subscriptions.SubscribeToGroupLabelAsync(group!, labelIdOrName, cancellationToken)
+                : await subscriptions.UnsubscribeFromGroupLabelAsync(group!, labelIdOrName, cancellationToken);
+            labelSummary = LabelMapper.ToSummary(label);
+        }
 
-        return GitLabContent.Wrap(LabelMapper.ToSummary(label), "projects|groups/:id/labels/:id/subscribe");
+        return GitLabContent.Wrap(labelSummary, "projects|groups/:id/labels/:id/subscribe");
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -2219,24 +2212,24 @@ public sealed class PlanningTools(
         };
     }
 
-    private static string? ParseMilestoneState(string? value)
+    private static GitLabMilestoneStateFilter? ParseMilestoneState(string? value)
     {
         return value?.ToLowerInvariant() switch
         {
             null or "" => null,
-            "active" => "active",
-            "closed" => "closed",
+            "active" => GitLabMilestoneStateFilter.Active,
+            "closed" => GitLabMilestoneStateFilter.Closed,
             _ => throw new McpException("state must be \"active\", \"closed\", or omitted.")
         };
     }
 
-    private static string? ParseMilestoneStateEvent(string? value)
+    private static GitLabMilestoneStateEvent? ParseMilestoneStateEvent(string? value)
     {
         return value?.ToLowerInvariant() switch
         {
             null or "" => null,
-            "close" => "close",
-            "activate" => "activate",
+            "close" => GitLabMilestoneStateEvent.Close,
+            "activate" => GitLabMilestoneStateEvent.Activate,
             _ => throw new McpException("stateEvent must be \"close\", \"activate\", or omitted.")
         };
     }

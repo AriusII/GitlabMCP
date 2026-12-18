@@ -1,14 +1,3 @@
-using System.ComponentModel;
-using System.Text.Json;
-using GitLab.Client.DependencyInjection;
-using GitlabMCP.Abstractions;
-using GitlabMCP.Contracts.Common;
-using GitlabMCP.Contracts.Serialization;
-using Microsoft.Extensions.Options;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools.Resources;
 
 /// <summary>

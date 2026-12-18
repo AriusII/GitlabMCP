@@ -1,5 +1,4 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Cicd;
+using JobSummary = GitlabMCP.Contracts.Cicd.JobSummary;
 
 namespace GitlabMCP.Mapping.Cicd;
 
@@ -25,7 +24,29 @@ public static class JobMapper
             job.User?.Username,
             job.Pipeline?.Id,
             job.Commit?.ShortId,
-            job.DownstreamPipeline?.Id);
+            null);
+    }
+
+    public static JobSummary ToSummary(GitLabBridge bridge)
+    {
+        return new JobSummary(
+            bridge.Id,
+            bridge.Status,
+            bridge.Stage,
+            bridge.Name,
+            bridge.Ref,
+            bridge.CreatedAt,
+            bridge.StartedAt,
+            bridge.FinishedAt,
+            bridge.Duration,
+            bridge.WebUrl?.ToString(),
+            bridge.AllowFailure,
+            bridge.Coverage,
+            bridge.FailureReason,
+            bridge.User?.Username,
+            bridge.Pipeline?.Id,
+            bridge.Commit?.ShortId,
+            bridge.DownstreamPipeline?.Id);
     }
 
     public static JobArtifactEntrySummary ToSummary(GitLabJobArtifactEntry entry)

@@ -1,5 +1,4 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Cicd;
+using PipelineSummary = GitlabMCP.Contracts.Cicd.PipelineSummary;
 
 namespace GitlabMCP.Mapping.Cicd;
 

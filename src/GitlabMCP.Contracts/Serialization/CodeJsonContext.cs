@@ -1,5 +1,4 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.Code;
+using CommitSummary = GitlabMCP.Contracts.Code.CommitSummary;
 
 namespace GitlabMCP.Contracts.Serialization;
 

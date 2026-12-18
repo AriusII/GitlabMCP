@@ -1,5 +1,4 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.Planning;
+using JobSummary = GitlabMCP.Contracts.Planning.JobSummary;
 
 namespace GitlabMCP.Contracts.Serialization;
 

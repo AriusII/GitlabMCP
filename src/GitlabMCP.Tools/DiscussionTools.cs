@@ -1,13 +1,3 @@
-using System.ComponentModel;
-using GitLab.Client.Abstractions;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.Discussion;
-using GitlabMCP.Mapping.Discussion;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>
@@ -1156,7 +1146,7 @@ public sealed class DiscussionTools(
 
         var request = new PublishDraftNotesRequest
         {
-            ReviewerState = reviewerState,
+            ReviewerState = ParseReviewerState(reviewerState),
             Note = summaryNote,
             Internal = summaryNote is null ? null : internalNote
         };
@@ -1181,6 +1171,17 @@ public sealed class DiscussionTools(
         var request = new ApplySuggestionBatchRequest { Ids = ids, CommitMessage = commitMessage };
         var suggestion = await suggestions.ApplyBatchAsync(request, cancellationToken);
         return GitLabContent.Wrap(DiscussionMapper.ToResult(suggestion), "suggestions/batch_apply");
+    }
+
+    private static GitLabReviewerState? ParseReviewerState(string? value)
+    {
+        return value switch
+        {
+            null or "" => null,
+            "reviewed" => GitLabReviewerState.Reviewed,
+            "requested_changes" => GitLabReviewerState.RequestedChanges,
+            _ => throw new McpException("reviewerState must be \"reviewed\", \"requested_changes\", or omitted.")
+        };
     }
 
     private static IReadOnlyList<long> ParseRequiredLongList(string csv, string parameterName)

@@ -1,17 +1,3 @@
-using System.ComponentModel;
-using System.Globalization;
-using System.Text.Json;
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.Admin;
-using GitlabMCP.Mapping.Admin;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>
@@ -245,7 +231,7 @@ public sealed class AdminTools(
 
         var options = new AuditEventListOptions
         {
-            EntityType = entityType,
+            EntityType = ParseAuditEventEntityType(entityType),
             EntityId = entityId,
             CreatedAfter = ParseInstant(createdAfter, nameof(createdAfter)),
             CreatedBefore = ParseInstant(createdBefore, nameof(createdBefore)),
@@ -3228,10 +3214,12 @@ public sealed class AdminTools(
         string? locale = null,
         CancellationToken cancellationToken = default)
     {
+#pragma warning disable CS0618
         var payload = area is null
             ? await internalClient.GetSwaggerDocumentationAsync(cancellationToken)
             : await internalClient.GetSwaggerDocumentationAsync(area, string.IsNullOrWhiteSpace(locale) ? "en" : locale,
                 cancellationToken);
+#pragma warning restore CS0618
 
         return WrapJsonPayload(payload, area is null ? "swagger_doc" : "swagger_doc/:name");
     }
@@ -3315,6 +3303,18 @@ public sealed class AdminTools(
         if (Enum.TryParse<GitLabVisibility>(value, true, out var parsed)) return parsed;
 
         throw new McpException($"{paramName} must be \"private\", \"internal\", \"public\", or omitted.");
+    }
+
+    private static GitLabAuditEventEntityType? ParseAuditEventEntityType(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        if (Enum.TryParse<GitLabAuditEventEntityType>(value, true, out var parsed))
+            return parsed;
+
+        throw new McpException(
+            $"Invalid entityType '{value}'. Use one of: User, Group, Project, Key, CustomRole.");
     }
 
     private static GitLabEmailConfirmationSetting? ParseEmailConfirmationSetting(string? value, string paramName)

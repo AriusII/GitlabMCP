@@ -1,6 +1,3 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.GraphQL.Operations.WorkItems;
-
 namespace GitlabMCP.GraphQL.Serialization;
 
 [JsonSerializable(typeof(GraphQLError))]

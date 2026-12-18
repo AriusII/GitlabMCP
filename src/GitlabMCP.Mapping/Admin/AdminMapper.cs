@@ -1,7 +1,3 @@
-using System.Text.Json;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Admin;
-
 namespace GitlabMCP.Mapping.Admin;
 
 /// <summary>

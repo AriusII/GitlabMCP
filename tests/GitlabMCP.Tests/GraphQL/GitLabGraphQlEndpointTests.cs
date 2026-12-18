@@ -1,6 +1,3 @@
-using GitlabMCP.GraphQL;
-using Xunit;
-
 namespace GitlabMCP.Tests.GraphQL;
 
 /// <summary>

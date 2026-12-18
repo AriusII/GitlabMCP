@@ -1,17 +1,3 @@
-using System.ComponentModel;
-using GitLab.Client.Abstractions;
-using GitlabMCP.Contracts;
-using GitlabMCP.GraphQL.Operations.WorkItems;
-using GitlabMCP.Mapping.Cicd;
-using GitlabMCP.Mapping.Code;
-using GitlabMCP.Mapping.Deploy;
-using GitlabMCP.Mapping.Epics;
-using GitlabMCP.Mapping.Planning;
-using GitlabMCP.Mapping.Search;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-using MergeRequestMapper = GitlabMCP.Mapping.MergeRequests.MergeRequestMapper;
-
 namespace GitlabMCP.Tools.Resources;
 
 /// <summary>

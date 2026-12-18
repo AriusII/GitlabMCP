@@ -1,5 +1,4 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.MergeRequests;
+using ApprovalRuleSummary = GitlabMCP.Contracts.MergeRequests.ApprovalRuleSummary;
 
 namespace GitlabMCP.Mapping.MergeRequests;
 

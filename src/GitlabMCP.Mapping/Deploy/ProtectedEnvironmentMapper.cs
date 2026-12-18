@@ -1,5 +1,4 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Deploy;
+using ApprovalRuleSummary = GitlabMCP.Contracts.Deploy.ApprovalRuleSummary;
 
 namespace GitlabMCP.Mapping.Deploy;
 

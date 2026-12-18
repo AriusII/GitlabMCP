@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Planning;
-
 namespace GitlabMCP.Mapping.Planning;
 
 public static class IterationMapper

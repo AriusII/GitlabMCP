@@ -1,5 +1,6 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.MergeRequests;
+using ApprovalRuleSummary = GitlabMCP.Contracts.MergeRequests.ApprovalRuleSummary;
+using CommitSummary = GitlabMCP.Contracts.MergeRequests.CommitSummary;
+using PipelineSummary = GitlabMCP.Contracts.MergeRequests.PipelineSummary;
 
 namespace GitlabMCP.Contracts.Serialization;
 

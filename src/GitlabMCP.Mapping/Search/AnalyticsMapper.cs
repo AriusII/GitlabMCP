@@ -1,7 +1,3 @@
-using System.Text.Json;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Search;
-
 namespace GitlabMCP.Mapping.Search;
 
 /// <summary>

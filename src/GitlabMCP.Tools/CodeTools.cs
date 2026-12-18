@@ -1,14 +1,3 @@
-using System.ComponentModel;
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.Code;
-using GitlabMCP.Mapping.Code;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>
@@ -438,7 +427,7 @@ public sealed class CodeTools(
             PerPage = Math.Min(limit + 1, MaxLimit)
         };
 
-        List<CommitSummary> collected = [];
+        List<CommitSummary_> collected = [];
         var truncated = false;
 
         await foreach (var commit in commits.ListAsync((ProjectId)project, options, cancellationToken))
@@ -1206,7 +1195,7 @@ public sealed class CodeTools(
         {
             Url = url,
             Enabled = enabled,
-            AuthMethod = authMethod,
+            AuthMethod = ParseRemoteMirrorAuthMethod(authMethod),
             KeepDivergentRefs = keepDivergentRefs,
             OnlyProtectedBranches = onlyProtectedBranches,
             MirrorBranchRegex = mirrorBranchRegex,
@@ -1226,6 +1215,17 @@ public sealed class CodeTools(
         if (Uri.TryCreate(url, UriKind.Absolute, out var parsed)) return parsed;
 
         throw new McpException("targetUrl must be an absolute URL, e.g. \"https://ci.example.com/build/42\".");
+    }
+
+    private static GitLabRemoteMirrorAuthMethod? ParseRemoteMirrorAuthMethod(string? value)
+    {
+        return value switch
+        {
+            null => null,
+            "ssh_public_key" => GitLabRemoteMirrorAuthMethod.SshPublicKey,
+            "password" => GitLabRemoteMirrorAuthMethod.Password,
+            _ => throw new McpException("authMethod must be \"ssh_public_key\", \"password\", or omitted.")
+        };
     }
 
     private static CommitAction ToCommitAction(CommitFileAction action)

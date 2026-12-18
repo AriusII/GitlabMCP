@@ -1,7 +1,3 @@
-using System.Net.Http.Headers;
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
-
 namespace GitlabMCP.GraphQL;
 
 public interface IGitLabGraphQlClient

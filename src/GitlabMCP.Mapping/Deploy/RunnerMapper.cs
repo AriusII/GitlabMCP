@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Deploy;
-
 namespace GitlabMCP.Mapping.Deploy;
 
 /// <summary>Projects <see cref="GitLabRunner" /> and runner-controller DTOs into this domain's owned records.</summary>
@@ -59,7 +56,7 @@ public static class RunnerMapper
     public static RunnerProjectSummary ToProjectSummary(GitLabProject project)
     {
         return new RunnerProjectSummary(
-            project.Id,
+            project.Id ?? 0,
             project.Name,
             project.PathWithNamespace,
             project.WebUrl?.ToString());

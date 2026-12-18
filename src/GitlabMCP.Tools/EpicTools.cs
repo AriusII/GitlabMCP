@@ -1,12 +1,3 @@
-using System.ComponentModel;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.Epics;
-using GitlabMCP.GraphQL.Operations.WorkItems;
-using GitlabMCP.Mapping.Epics;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>

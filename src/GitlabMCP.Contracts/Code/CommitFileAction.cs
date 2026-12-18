@@ -1,5 +1,3 @@
-using System.ComponentModel;
-
 namespace GitlabMCP.Contracts.Code;
 
 /// <summary>

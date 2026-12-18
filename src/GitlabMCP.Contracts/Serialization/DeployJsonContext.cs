@@ -1,5 +1,4 @@
-using System.Text.Json.Serialization;
-using GitlabMCP.Contracts.Deploy;
+using ApprovalRuleSummary = GitlabMCP.Contracts.Deploy.ApprovalRuleSummary;
 
 namespace GitlabMCP.Contracts.Serialization;
 

@@ -1,5 +1,4 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Code;
+using CommitSummary = GitlabMCP.Contracts.Code.CommitSummary;
 
 namespace GitlabMCP.Mapping.Code;
 

@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Deploy;
-
 namespace GitlabMCP.Mapping.Deploy;
 
 public static class DeploymentMapper
@@ -19,7 +16,7 @@ public static class DeploymentMapper
     public static DeploymentSummary ToSummary(GitLabDeployment deployment)
     {
         return new DeploymentSummary(
-            deployment.Id,
+            deployment.Id ?? 0,
             deployment.Iid,
             deployment.Ref,
             deployment.Sha,
@@ -33,8 +30,9 @@ public static class DeploymentMapper
 
     public static DeploymentDetail ToDetail(GitLabDeployment deployment)
     {
+        var latestApproval = deployment.Approvals?.FirstOrDefault();
         return new DeploymentDetail(
-            deployment.Id,
+            deployment.Id ?? 0,
             deployment.Iid,
             deployment.Ref,
             deployment.Sha,
@@ -49,9 +47,9 @@ public static class DeploymentMapper
             deployment.Deployable?.Status,
             deployment.Deployable?.WebUrl?.ToString(),
             deployment.PendingApprovalCount,
-            deployment.Approvals?.Status,
-            deployment.Approvals?.User?.Username,
-            deployment.Approvals?.CreatedAt);
+            latestApproval?.Status,
+            latestApproval?.User?.Username,
+            latestApproval?.CreatedAt);
     }
 
     public static DeploymentApprovalSummary ToApprovalSummary(GitLabDeploymentApproval approval)

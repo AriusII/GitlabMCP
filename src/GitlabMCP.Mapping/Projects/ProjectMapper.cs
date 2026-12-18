@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Projects;
-
 namespace GitlabMCP.Mapping.Projects;
 
 /// <summary>
@@ -12,7 +9,7 @@ public static class ProjectMapper
     public static ProjectSummary ToSummary(GitLabProject project)
     {
         return new ProjectSummary(
-            project.Id,
+            project.Id ?? 0,
             project.Name,
             project.PathWithNamespace,
             project.Description,
@@ -28,14 +25,14 @@ public static class ProjectMapper
     public static GroupSummary ToSummary(GitLabGroup group)
     {
         return new GroupSummary(
-            group.Id,
+            group.Id ?? 0,
             group.Name,
             group.Path,
             group.Description,
-            group.Visibility.ToString(),
+            group.Visibility?.ToString(),
             group.WebUrl?.ToString(),
             group.FullPath,
-            group.ParentId,
+            long.TryParse(group.ParentId, out var parentId) ? parentId : null,
             group.CreatedAt,
             group.Archived);
     }
@@ -106,7 +103,7 @@ public static class ProjectMapper
     public static CustomAttributeSummary ToSummary(GitLabCustomAttribute attribute)
     {
         return new CustomAttributeSummary(
-            attribute.Key,
+            attribute.Key ?? string.Empty,
             attribute.Value);
     }
 
@@ -174,7 +171,7 @@ public static class ProjectMapper
     public static RelatedGroupSummary ToRelatedGroupSummary(GitLabGroup group)
     {
         return new RelatedGroupSummary(
-            group.Id,
+            group.Id ?? 0,
             group.Name,
             group.FullName,
             group.FullPath,

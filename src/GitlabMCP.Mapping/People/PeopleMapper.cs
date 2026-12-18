@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.People;
-
 namespace GitlabMCP.Mapping.People;
 
 /// <summary>
@@ -85,7 +82,7 @@ public static class PeopleMapper
             token.Scopes ?? [],
             token.AccessLevel,
             token.CreatedAt,
-            token.ExpiresAt,
+            DateOnlyToDateTimeOffset(token.ExpiresAt),
             token.LastUsedAt);
     }
 
@@ -99,7 +96,7 @@ public static class PeopleMapper
             token.Scopes ?? [],
             token.AccessLevel,
             token.CreatedAt,
-            token.ExpiresAt);
+            DateOnlyToDateTimeOffset(token.ExpiresAt));
     }
 
     public static ServiceAccountSummary ToSummary(GitLabServiceAccount account)
@@ -125,7 +122,7 @@ public static class PeopleMapper
     public static AccessRequestSummary ToSummary(GitLabAccessRequest request)
     {
         return new AccessRequestSummary(
-            request.Id,
+            request.Id ?? 0,
             request.Username,
             request.Name,
             request.State,
@@ -325,10 +322,11 @@ public static class PeopleMapper
             key.CreatedAt);
     }
 
-    private static string? NotificationLevelToString(GitLabNotificationLevel level)
+    private static string? NotificationLevelToString(GitLabNotificationLevel? level)
     {
         return level switch
         {
+            null => null,
             GitLabNotificationLevel.Disabled => "disabled",
             GitLabNotificationLevel.Participating => "participating",
             GitLabNotificationLevel.Watch => "watch",
@@ -337,6 +335,13 @@ public static class PeopleMapper
             GitLabNotificationLevel.Custom => "custom",
             _ => level.ToString()
         };
+    }
+
+    private static DateTimeOffset? DateOnlyToDateTimeOffset(DateOnly? value)
+    {
+        return value is { } date
+            ? new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero)
+            : null;
     }
 
     /// <summary>

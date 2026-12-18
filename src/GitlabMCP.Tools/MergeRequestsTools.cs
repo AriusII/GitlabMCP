@@ -1,13 +1,3 @@
-using System.ComponentModel;
-using GitLab.Client.Abstractions;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.MergeRequests;
-using GitlabMCP.Mapping.MergeRequests;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>

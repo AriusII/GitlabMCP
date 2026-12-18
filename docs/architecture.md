@@ -1,14 +1,11 @@
 # GitlabMCP architecture
 
-Owner file for DEC-018 (project split), DEC-011/DEC-020/DEC-021 (the GraphQL path), and DEC-019/DEC-025
-(tool surface). `DECISIONS.md` carries the *choice* for each; this file carries the *shape*. Read
-`CLAUDE.md` first for the product framing (profiles, personas, commands) — this file is the "how the six
-libraries plus the host actually fit together" reference.
+This document describes the runtime shape and project boundaries. `DECISIONS.md` records the
+architecture decisions; `README.md` contains operator setup and commands.
 
 ## Project layout
 
-Seven `src/*` projects (six class libraries + the host), plus `tests/`. See DEC-018 for why the count is
-seven, not six, despite the "6 projects" phrasing the split was requested under.
+Seven `src/*` projects (six class libraries and the host), plus `tests/`.
 
 ```
 GitlabMCP.slnx
@@ -194,17 +191,15 @@ applied to a "resources" domain).
 
 ## Configuration (DEC-012/DEC-013/DEC-032)
 
-Six keys, no `appsettings.json`: `GitLab:AccessToken`, `GitLab:BaseAddress`, `GitLabMcp:Profile`,
-`GitLabMcp:Version`, `AllowedHosts`, `Mcp:AllowedOrigins`. Container env spelling is unprefixed with `__`
-(`GitLab__AccessToken`), except `AllowedHosts` which the image sets as `ASPNETCORE_ALLOWEDHOSTS`. A Tier-2
-secret (`/run/secrets/...`) is read via `AddKeyPerFile("/run/secrets", optional: true)` (DEC-013, option
-A) — verified AOT-clean by this repo's own gate run, not assumed. `AddOptionsWithValidateOnStart` wires
-both configured option types so a missing PAT or malformed `BaseAddress`/`Profile` fails before
-`app.Run()`. `GitLabMcp:Version` is the one key an operator never sets directly — the Dockerfile bakes it
-in from `ARG APP_VERSION` at image build time (DEC-032); absent, it resolves to `"dev"` exactly like an
-absent `Profile` resolves to `Maintainer`. `GitLab:BaseAddress` (default `https://gitlab.com/api/v4/`)
-already supports a self-hosted domain, a path-prefixed self-hosted install, and a non-standard port —
-`GitLabGraphQlEndpointTests` pins this down and `README.md`/`compose.yaml` document it.
+Primary runtime inputs are `GITLAB_TOKEN` (required) and `BASE_URL` (optional; empty means
+`https://gitlab.com`). Internally, the host maps these values to `GitLab:AccessToken` and
+`GitLab:BaseAddress`, then normalizes the base URL to REST v4 and derives GraphQL from it. Existing
+`GitLab__AccessToken` / `GitLab__BaseAddress` values are still accepted for compatibility. Runtime auth
+transport is intentionally single-mode: `GitLab:AuthenticationMode` must resolve to
+`PersonalAccessToken` (PRIVATE-TOKEN header); other values fail startup.
+The GitLab client package is `GitLab.Client` 19.6.4.
+`AddOptionsWithValidateOnStart` fails fast when token/base/profile values are invalid. `GitLabMcp:Version`
+is baked into container images from `APP_VERSION` and resolves to `"dev"` outside release builds.
 
 ## Error mapping — one vocabulary, two transports
 
@@ -226,45 +221,16 @@ publish -r linux-musl-x64` is the real Native AOT gate, so every PR exercises it
 `.github/workflows/release.yml` (a `vX.Y.Z` tag push) re-runs the same gate, then pushes one
 `linux/amd64` image to Docker Hub as `<user>/gitlabmcp:X.Y.Z-amd64`/`:X.Y.Z`/`:latest-amd64`/`:latest`
 (`provenance: false` — a flat manifest, never a multi-arch index) and publishes a GitHub Release.
-`global.json` pins the SDK (`10.0.401`) so the local build, the Docker build stage, and
+`global.json` pins the SDK (`11.0.101`) so the local build, the Docker build stage, and
 `actions/setup-dotnet@v4` all resolve the same toolchain. Neither workflow runs the `win-x64` publish
 `aot-publish-gate`/`aot-gatekeeper` own — CI's AOT coverage is the Linux/musl publish inside Docker.
 
-## What was actually built and verified (2026-09-09)
+## Current surface
 
-**731 tools** (723 REST across 13 domains + 7 GraphQL epic/work-item tools + the `gitlab_ping` canary),
-**9 prompts**, **2 direct + 7 templated resources**, the full profile gate (covering all three primitive
-kinds), the error-mapping filter pair, the hand-rolled GraphQL client, and the resilience handler are
-implemented and live. Verified this session, in order:
-
-1. `dotnet build GitlabMCP.slnx -c Release` — 0 warnings, 0 errors, all 7 `src/*` projects + `tests/`.
-2. Every tool `tools/call`-ed at least once against a running server (DEC-007) — zero SDK-redacted
-   generic failures; every failure was either the expected `gitlab_transport` (fake endpoint) or a
-   correctly-worded `McpException` from the tool's own validation. An adversarial multi-dimension review
-   pass (secret-field leakage, envelope-contract correctness, validation/hints, correctness/quality,
-   profile-grant correctness) ran across every domain — see `docs/review-findings.md`.
-3. Profile gating verified live across all four profiles for every primitive kind — golden lists captured
-   to `tests/snapshots/` (DEC-014): `<profile>.tools.txt`, `.prompts.txt`, `.resources.txt`,
-   `.resource_templates.txt`.
-4. `resources/read` exercised on every direct resource and one templated resource per profile
-   (`mcp-server-smoke-test`'s stronger guarantee for prompts/resources: a clean startup proves every
-   parameter/return type is fully source-generated, not merely that the happy path was tried); an
-   unauthenticated GitLab-content resource read confirmed to surface the mapped `gitlab_unauthenticated`
-   message, not a generic redacted one (DEC-028).
-5. `dotnet publish -c Release -r win-x64` — 0 IL2xxx/IL3xxx warnings, `Generating native code` present;
-   the published single-file binary run standalone and driven over real HTTP, including `resources/read`
-   and `prompts/get`.
-6. `docker build` for `linux-musl-x64` (the actual container target) — 0 warnings; the resulting
-   container run, `tools/call`-ed over its forwarded port, and its `/healthz` endpoint checked.
-7. `tests/GitlabMCP.Tests/` (37 tests) built and passing — `GitlabMCP.slnx` had referenced this project
-   before its files existed, so `dotnet build` was actually broken (`MSB3202`) until this session fixed it
-   (DEC-032).
-8. `docker build --build-arg APP_VERSION=9.9.9-test` plus `docker run -e GitLabMcp__Profile=Developer -e
-   GitLab__BaseAddress=https://gitlab.example.internal/api/v4/` — startup log and a live `resources/read`
-   on `server_info` both confirmed the version, profile, and self-hosted GitLab target end to end
-   (DEC-032). `.github/workflows/*.yml` validated for YAML syntax and cross-checked by an independent
-   multi-agent review pass; the workflows themselves have not yet executed on GitHub Actions infrastructure
-   (they run on the next push/tag).
+- 731 tools: 723 REST tools, 7 GraphQL work-item/epic tools, and `gitlab_ping`.
+- 9 prompts: 3 profile guides and 6 task workflows.
+- 9 resources: 2 server resources and 7 templated GitLab entity resources.
+- Golden primitive snapshots for all profiles are in `tests/snapshots/`.
 
 ## What is NOT built
 

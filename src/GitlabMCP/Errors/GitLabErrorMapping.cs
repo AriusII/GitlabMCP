@@ -1,8 +1,3 @@
-using GitLab.Client.Abstractions.Exceptions;
-using GitlabMCP.GraphQL;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-
 namespace GitlabMCP.Errors;
 
 /// <summary>

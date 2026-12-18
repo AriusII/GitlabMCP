@@ -1,7 +1,3 @@
-using GitlabMCP.Abstractions;
-using Microsoft.Extensions.DependencyInjection;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Profiles;
 
 /// <summary>

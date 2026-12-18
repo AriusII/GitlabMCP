@@ -1,5 +1,4 @@
-using GitLab.Client.Models;
-using GitlabMCP.Contracts.Planning;
+using JobSummary = GitlabMCP.Contracts.Planning.JobSummary;
 
 namespace GitlabMCP.Mapping.Planning;
 

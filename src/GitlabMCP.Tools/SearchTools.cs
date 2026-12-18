@@ -1,16 +1,3 @@
-using System.ComponentModel;
-using System.Globalization;
-using System.Text.Json;
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.Search;
-using GitlabMCP.Mapping.Search;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>
@@ -1404,7 +1391,7 @@ public sealed class SearchTools(
         {
             Title = title,
             Content = content,
-            Format = format
+            Format = ParseWikiFormat(format)
         };
 
         if (hasProject)
@@ -1546,7 +1533,7 @@ public sealed class SearchTools(
         {
             Title = newTitle,
             Content = content,
-            Format = format
+            Format = ParseWikiFormat(format)
         };
 
         if (hasProject)
@@ -1865,6 +1852,18 @@ public sealed class SearchTools(
     }
 
     // ---------------------------------------------------------------------------------------------
+
+    private static GitLabWikiFormat? ParseWikiFormat(string? value)
+    {
+        return value?.ToLowerInvariant() switch
+        {
+            null or "" => null,
+            "markdown" => GitLabWikiFormat.Markdown,
+            "rdoc" => GitLabWikiFormat.Rdoc,
+            "asciidoc" => GitLabWikiFormat.Asciidoc,
+            _ => throw new McpException("format must be \"markdown\", \"rdoc\", or \"asciidoc\", or omitted.")
+        };
+    }
 
     private static void ValidateIsoDate(string value, string paramName)
     {

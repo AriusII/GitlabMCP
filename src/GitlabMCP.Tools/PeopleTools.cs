@@ -1,14 +1,3 @@
-using System.ComponentModel;
-using System.Globalization;
-using GitLab.Client.Abstractions;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.People;
-using GitlabMCP.Mapping.People;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>

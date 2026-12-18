@@ -1,15 +1,3 @@
-using System.ComponentModel;
-using System.Globalization;
-using System.Text.Json;
-using GitLab.Client.Abstractions;
-using GitLab.Client.Models;
-using GitlabMCP.Contracts;
-using GitlabMCP.Contracts.Lifecycle;
-using GitlabMCP.Mapping.Lifecycle;
-using ModelContextProtocol;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
-
 namespace GitlabMCP.Tools;
 
 /// <summary>
@@ -179,7 +167,7 @@ public sealed class LifecycleTools(
     {
         if (limit is < 1 or > MaxLimit) throw new McpException($"limit must be between 1 and {MaxLimit}.");
 
-        var options = new BulkImportEntityListOptions
+        var options = new BulkImportEntityForImportListOptions
         {
             Status = ParseBulkImportStatus(status),
             PerPage = Math.Min(limit + 1, MaxLimit)
@@ -189,8 +177,21 @@ public sealed class LifecycleTools(
         var truncated = false;
 
         var stream = importId is not null
-            ? bulkImports.ListEntitiesForImportAsync(importId.Value, options, cancellationToken)
-            : bulkImports.ListEntitiesAsync(options, cancellationToken);
+            ? bulkImports.ListEntitiesForImportAsync(
+                importId.Value,
+                new BulkImportEntityForImportListOptions
+                {
+                    Status = ParseBulkImportStatus(status),
+                    PerPage = Math.Min(limit + 1, MaxLimit)
+                },
+                cancellationToken)
+            : bulkImports.ListEntitiesAsync(
+                new BulkImportEntityListOptions
+                {
+                    Status = ParseBulkImportStatus(status),
+                    PerPage = Math.Min(limit + 1, MaxLimit)
+                },
+                cancellationToken);
 
         await foreach (var entity in stream)
         {
