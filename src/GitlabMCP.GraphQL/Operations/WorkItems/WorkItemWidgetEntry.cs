@@ -10,8 +10,8 @@ namespace GitlabMCP.GraphQL.Operations.WorkItems;
 public sealed record WorkItemWidgetEntry(
     string Type,
     string? Description,
-    IReadOnlyList<WorkItemLabel>? Labels,
-    IReadOnlyList<WorkItemUser>? Assignees,
+    WorkItemLabelConnection? Labels,
+    WorkItemAssigneeConnection? Assignees,
     string? StartDate,
     string? DueDate,
     string? HealthStatus,

@@ -6,8 +6,11 @@ namespace GitlabMCP.GraphQL.Serialization;
 [JsonSerializable(typeof(WorkItemNode))]
 [JsonSerializable(typeof(WorkItemTypeNode))]
 [JsonSerializable(typeof(WorkItemWidgetEntry))]
+[JsonSerializable(typeof(IReadOnlyList<WorkItemWidgetEntry>))]
 [JsonSerializable(typeof(WorkItemLabel))]
 [JsonSerializable(typeof(WorkItemUser))]
+[JsonSerializable(typeof(WorkItemLabelConnection))]
+[JsonSerializable(typeof(WorkItemAssigneeConnection))]
 [JsonSerializable(typeof(WorkItemChildConnection))]
 [JsonSerializable(typeof(WorkItemState))]
 // ListGroupEpics
@@ -56,4 +59,7 @@ namespace GitlabMCP.GraphQL.Serialization;
 [JsonSerializable(typeof(GraphQlRequest<GetEpicChildrenVariables>))]
 [JsonSerializable(typeof(GraphQlResponse<GetEpicChildrenData>))]
 [JsonSerializable(typeof(WorkItemHierarchyHolder))]
+[JsonSerializable(typeof(GraphQlRequest<GetWorkItemByIdVariables>))]
+[JsonSerializable(typeof(GraphQlResponse<GetWorkItemByIdData>))]
+[JsonSerializable(typeof(WorkItemTypeHolder))]
 public sealed partial class GitLabGraphQlJsonContext;

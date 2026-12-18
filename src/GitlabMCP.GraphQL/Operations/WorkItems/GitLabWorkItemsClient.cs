@@ -15,6 +15,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
         string groupFullPath, int first, string? after, string? search, string? state,
         CancellationToken cancellationToken)
     {
+        ValidateGroupFullPath(groupFullPath);
         var clampedFirst = Math.Clamp(first, 1, MaxPageSize);
         var response = await client.ExecuteAsync<ListGroupEpicsVariables, ListGroupEpicsData>(
             new GraphQlRequest<ListGroupEpicsVariables>(
@@ -32,6 +33,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
     public async Task<WorkItemNode> GetEpicByIidAsync(string groupFullPath, string iid,
         CancellationToken cancellationToken)
     {
+        ValidateGroupFullPath(groupFullPath);
         var response = await client.ExecuteAsync<GetEpicByIidVariables, GetEpicByIidData>(
             new GraphQlRequest<GetEpicByIidVariables>(WorkItemQueries.GetEpicByIid,
                 new GetEpicByIidVariables(groupFullPath, iid)),
@@ -50,6 +52,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
     /// </summary>
     public async Task<string> ResolveEpicWorkItemTypeIdAsync(string groupFullPath, CancellationToken cancellationToken)
     {
+        ValidateGroupFullPath(groupFullPath);
         var response = await client.ExecuteAsync<GetEpicWorkItemTypeIdVariables, GetEpicWorkItemTypeIdData>(
             new GraphQlRequest<GetEpicWorkItemTypeIdVariables>(WorkItemQueries.GetEpicWorkItemTypeId,
                 new GetEpicWorkItemTypeIdVariables(groupFullPath)),
@@ -85,6 +88,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
 
     public async Task<WorkItemNode> UpdateEpicAsync(WorkItemUpdateInput input, CancellationToken cancellationToken)
     {
+        await EnsureEpicAsync(input.Id, cancellationToken);
         var response = await client.ExecuteAsync<UpdateEpicVariables, UpdateEpicData>(
             new GraphQlRequest<UpdateEpicVariables>(WorkItemQueries.UpdateEpic, new UpdateEpicVariables(input)),
             cancellationToken);
@@ -99,6 +103,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
 
     public async Task<string> DeleteEpicAsync(string workItemId, CancellationToken cancellationToken)
     {
+        await EnsureEpicAsync(workItemId, cancellationToken);
         var response = await client.ExecuteAsync<DeleteEpicVariables, DeleteEpicData>(
             new GraphQlRequest<DeleteEpicVariables>(WorkItemQueries.DeleteEpic,
                 new DeleteEpicVariables(new WorkItemDeleteInput(workItemId))),
@@ -114,6 +119,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
     public async Task<NoteNode> AddNoteToEpicAsync(string workItemId, string body, bool internalNote,
         CancellationToken cancellationToken)
     {
+        await EnsureEpicAsync(workItemId, cancellationToken);
         var response = await client.ExecuteAsync<AddNoteToEpicVariables, AddNoteToEpicData>(
             new GraphQlRequest<AddNoteToEpicVariables>(WorkItemQueries.AddNoteToEpic,
                 new AddNoteToEpicVariables(new CreateNoteInput(workItemId, body, internalNote))),
@@ -129,6 +135,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
     public async Task<WorkItemChildConnection> GetEpicChildrenAsync(string workItemId, int first, string? after,
         CancellationToken cancellationToken)
     {
+        await EnsureEpicAsync(workItemId, cancellationToken);
         var clampedFirst = Math.Clamp(first, 1, MaxPageSize);
         var response = await client.ExecuteAsync<GetEpicChildrenVariables, GetEpicChildrenData>(
             new GraphQlRequest<GetEpicChildrenVariables>(WorkItemQueries.GetEpicChildren,
@@ -158,6 +165,32 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
             // — safe to relay directly, unlike GraphQLError.Message (DEC-021).
             throw new GitLabGraphQlValidationException(
                 [], $"gitlab_graphql mutation failed: {string.Join("; ", errors)}");
+    }
+
+    private async Task EnsureEpicAsync(string workItemId, CancellationToken cancellationToken)
+    {
+        var response = await client.ExecuteAsync<GetWorkItemByIdVariables, GetWorkItemByIdData>(
+            new GraphQlRequest<GetWorkItemByIdVariables>(
+                WorkItemQueries.GetWorkItemById,
+                new GetWorkItemByIdVariables(workItemId)),
+            cancellationToken);
+
+        ThrowOnTopLevelErrors(response);
+
+        var workItem = response.Data?.WorkItem
+                       ?? throw MakeUnavailable("epics",
+                           $"Work item '{workItemId}' was not found or is not visible to the configured token.");
+        if (!string.Equals(workItem.WorkItemType?.Name, "Epic", StringComparison.OrdinalIgnoreCase))
+            throw new GitLabGraphQlValidationException(
+                [], $"Work item '{workItemId}' is not an Epic.");
+    }
+
+    private static void ValidateGroupFullPath(string groupFullPath)
+    {
+        if (string.IsNullOrWhiteSpace(groupFullPath)
+            || groupFullPath.All(static character => character is >= '0' and <= '9'))
+            throw new GitLabGraphQlValidationException(
+                [], "A GitLab group full path is required; numeric group ids are not accepted by GraphQL.");
     }
 
     private static GitLabGraphQlUnavailableFeatureException MakeUnavailable(string featureName, string message)

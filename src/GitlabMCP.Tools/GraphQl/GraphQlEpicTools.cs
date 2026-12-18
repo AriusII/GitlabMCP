@@ -13,7 +13,7 @@ public sealed class GraphQlEpicTools(GitLabWorkItemsClient workItems)
     [Description(
         "GraphQL: lists epics (work items of type Epic) in a GitLab group. Requires GitLab Premium or Ultimate on that group.")]
     public async Task<CallToolResult> ListEpicsAsync(
-        [Description("The group's numeric id or full path, e.g. \"my-group\" or \"my-group/subgroup\".")]
+        [Description("The group's full path, e.g. \"my-group\" or \"my-group/subgroup\". Numeric group ids are not accepted.")]
         string group,
         [Description("Optional free-text search over epic titles/descriptions.")]
         string? search = null,
@@ -46,7 +46,7 @@ public sealed class GraphQlEpicTools(GitLabWorkItemsClient workItems)
     [Description(
         "GraphQL: gets one epic by its group and iid, including description, labels, assignees, dates and hierarchy.")]
     public async Task<CallToolResult> GetEpicAsync(
-        [Description("The group's numeric id or full path.")]
+        [Description("The group's full path, e.g. \"my-group\" or \"my-group/subgroup\". Numeric group ids are not accepted.")]
         string group,
         [Description("The epic's iid (the number shown in the GitLab UI), as a string.")]
         string iid,
@@ -60,7 +60,7 @@ public sealed class GraphQlEpicTools(GitLabWorkItemsClient workItems)
         OpenWorld = false)]
     [Description("GraphQL: creates a new epic in a GitLab group. Requires GitLab Premium or Ultimate on that group.")]
     public async Task<CallToolResult> CreateEpicAsync(
-        [Description("The group's numeric id or full path to create the epic in.")]
+        [Description("The group's full path, e.g. \"my-group\" or \"my-group/subgroup\". Numeric group ids are not accepted.")]
         string group,
         [Description("The epic's title.")] string title,
         [Description("Optional description in GitLab-flavored Markdown.")]

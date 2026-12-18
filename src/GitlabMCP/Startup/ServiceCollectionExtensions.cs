@@ -43,8 +43,7 @@ internal static class ServiceCollectionExtensions
                     client.DefaultRequestHeaders.UserAgent.ParseAdd(gitlab.UserAgent);
                     client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 })
-                .AddHttpMessageHandler<GitLabAuthHandler>()
-                .AddHttpMessageHandler<GitLabResilienceHandler>();
+                .AddHttpMessageHandler<GitLabAuthHandler>();
             services.AddSingleton<GitLabWorkItemsClient>();
 
             return services;

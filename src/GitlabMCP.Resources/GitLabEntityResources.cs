@@ -53,7 +53,7 @@ public sealed class GitLabEntityResources(
     [Description(
         "GraphQL: one GitLab epic's full detail (requires Premium/Ultimate), addressable directly as context.")]
     public async Task<ReadResourceResult> GetEpicAsync(
-        [Description("Group: numeric id or URL-encoded full path.")]
+        [Description("Group: URL-encoded full path only (numeric ids are not accepted).")]
         string groupId,
         [Description("The epic's iid, as a string.")]
         string iid,

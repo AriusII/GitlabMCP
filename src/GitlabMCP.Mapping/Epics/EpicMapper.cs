@@ -21,8 +21,8 @@ public static class EpicMapper
             node.State.ToString(),
             node.WebUrl,
             widget?.Description,
-            labelsWidget?.Labels?.Select(static l => l.Title).ToList() ?? [],
-            assigneesWidget?.Assignees?.Select(static a => a.Username).ToList() ?? [],
+            labelsWidget?.Labels?.Nodes?.Select(static l => l.Title).ToList() ?? [],
+            assigneesWidget?.Assignees?.Nodes?.Select(static a => a.Username).ToList() ?? [],
             dateWidget?.StartDate,
             dateWidget?.DueDate,
             healthWidget?.HealthStatus);
