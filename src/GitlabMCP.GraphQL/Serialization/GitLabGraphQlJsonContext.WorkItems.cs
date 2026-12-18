@@ -9,6 +9,8 @@ namespace GitlabMCP.GraphQL.Serialization;
 [JsonSerializable(typeof(IReadOnlyList<WorkItemWidgetEntry>))]
 [JsonSerializable(typeof(WorkItemLabel))]
 [JsonSerializable(typeof(WorkItemUser))]
+[JsonSerializable(typeof(IReadOnlyList<WorkItemLabel>))]
+[JsonSerializable(typeof(IReadOnlyList<WorkItemUser>))]
 [JsonSerializable(typeof(WorkItemLabelConnection))]
 [JsonSerializable(typeof(WorkItemAssigneeConnection))]
 [JsonSerializable(typeof(WorkItemChildConnection))]

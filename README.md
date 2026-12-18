@@ -108,9 +108,16 @@ docker build -t gitlabmcp:latest-amd64 .
 ## CI/CD
 
 - `ci.yml`: restore, build, test, and Docker validation build.
-- `release.yml`: on tag `vX.Y.Z`, publishes Linux amd64 Docker images and creates a GitHub release.
+- `release.yml`: on tag `vX.Y.Z`, publishes Linux amd64 Docker images to GitHub Container Registry and creates a GitHub release.
 
-Required repository secrets for release publishing:
+The release workflow uses `${{ github.token }}` with the `packages: write` permission, so no registry secrets are required. The image is published as:
 
-- `DOCKERHUB_USERNAME`
-- `DOCKERHUB_TOKEN`
+```text
+ghcr.io/<repository-owner>/gitlabmcp:<version>
+```
+
+For example:
+
+```bash
+docker pull ghcr.io/ariusii/gitlabmcp:latest
+```

@@ -30,11 +30,26 @@ public sealed class WorkItemWidgetEntryTests
                             ]
                             """;
 
-        var widgets = JsonSerializer.Deserialize(json,
-            GitLabGraphQlJsonContext.Default.IReadOnlyListWorkItemWidgetEntry);
+        var options = new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            PropertyNameCaseInsensitive = true,
+            TypeInfoResolver = GitLabGraphQlJsonContext.Default
+        };
+        var widgets = JsonSerializer.Deserialize<IReadOnlyList<WorkItemWidgetEntry>>(json, options);
 
         Assert.NotNull(widgets);
-        Assert.Equal("bug", widgets[0].Labels!.Nodes![0].Title);
-        Assert.Equal("octocat", widgets[1].Assignees!.Nodes![0].Username);
+        var labels = widgets[0].Labels;
+        Assert.NotNull(labels);
+        Assert.NotNull(labels!.Nodes);
+        var labelNodes = labels.Nodes!;
+        Assert.NotEmpty(labelNodes);
+        Assert.Equal("bug", labelNodes[0].Title);
+        var assignees = widgets[1].Assignees;
+        Assert.NotNull(assignees);
+        Assert.NotNull(assignees!.Nodes);
+        var assigneeNodes = assignees.Nodes!;
+        Assert.NotEmpty(assigneeNodes);
+        Assert.Equal("octocat", assigneeNodes[0].Username);
     }
 }
