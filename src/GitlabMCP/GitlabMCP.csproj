@@ -16,7 +16,6 @@
     <ItemGroup>
         <ProjectReference Include="..\GitlabMCP.Abstractions\GitlabMCP.Abstractions.csproj"/>
         <ProjectReference Include="..\GitlabMCP.Contracts\GitlabMCP.Contracts.csproj"/>
-        <ProjectReference Include="..\GitlabMCP.Mapping\GitlabMCP.Mapping.csproj"/>
         <ProjectReference Include="..\GitlabMCP.GraphQL\GitlabMCP.GraphQL.csproj"/>
         <ProjectReference Include="..\GitlabMCP.Profiles\GitlabMCP.Profiles.csproj"/>
         <ProjectReference Include="..\GitlabMCP.Prompts\GitlabMCP.Prompts.csproj"/>

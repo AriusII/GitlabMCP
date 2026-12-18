@@ -4,7 +4,7 @@ public static partial class ProfileCatalog
 {
     // Search/analytics/wiki/snippets/templates, plus the Zoekt/Knowledge-Graph/ActiveContext admin
     // surfaces that live on the same resource clients (domain "search").
-    private static IReadOnlyDictionary<string, ToolGrant> SearchRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> SearchRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

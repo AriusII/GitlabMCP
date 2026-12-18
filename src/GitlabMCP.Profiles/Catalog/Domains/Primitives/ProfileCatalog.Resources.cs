@@ -2,7 +2,7 @@ namespace GitlabMCP.Profiles.Catalog.Domains.Primitives;
 
 public static partial class ProfileCatalog
 {
-    private static IReadOnlyDictionary<string, PrimitiveGrant> ResourceRows()
+    internal static IReadOnlyDictionary<string, PrimitiveGrant> ResourceRows()
     {
         return new Dictionary<string, PrimitiveGrant>(StringComparer.Ordinal)
         {

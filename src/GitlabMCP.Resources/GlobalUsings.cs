@@ -18,3 +18,4 @@ global using GitlabMCP.Mapping.Search;
 global using Microsoft.Extensions.Options;
 global using ModelContextProtocol.Protocol;
 global using ModelContextProtocol.Server;
+global using MergeRequestMapper = GitlabMCP.Mapping.MergeRequests.MergeRequestMapper;

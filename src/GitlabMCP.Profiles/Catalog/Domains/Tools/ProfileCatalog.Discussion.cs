@@ -5,7 +5,7 @@ public static partial class ProfileCatalog
     // Notes, discussions & reactions (CLAUDE.md persona tables list "issues, tasks" discussion
     // sub-resources under both Maintainer and Developer for the read/react/comment surface; draft
     // notes, review-comment publishing and suggestion application are Developer-only MR review tools).
-    private static IReadOnlyDictionary<string, ToolGrant> DiscussionRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> DiscussionRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

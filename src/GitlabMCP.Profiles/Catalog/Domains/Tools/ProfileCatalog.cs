@@ -10,7 +10,7 @@ public static partial class ProfileCatalog
     // AdminOnly bit becomes inert. Combine AdminOnly with a persona bit only when the tool is
     // genuinely meant to be directly usable by that persona profile; instance-administrator-only
     // tools (per their own [Description]) get bare Grant.AdminOnly instead.
-    private static IReadOnlyDictionary<string, ToolGrant> AdminRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> AdminRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

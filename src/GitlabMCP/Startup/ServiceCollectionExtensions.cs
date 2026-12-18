@@ -2,73 +2,75 @@ namespace GitlabMCP.Startup;
 
 internal static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddGitLabOptions(this IServiceCollection services, IConfiguration configuration)
+    extension(IServiceCollection services)
     {
-        services
-            .AddOptionsWithValidateOnStart<GitLabMcpOptions, ValidateGitLabMcpOptions>()
-            .Bind(configuration.GetSection(GitLabMcpOptions.SectionName));
-
-        services.TryAddEnumerable(
-            ServiceDescriptor.Singleton<IValidateOptions<GitLabClientOptions>, ValidateGitLabClientOptions>());
-        services.AddOptions<GitLabClientOptions>().ValidateOnStart();
-
-        services.PostConfigure<GitLabClientOptions>(o =>
+        public IServiceCollection AddGitLabOptions(IConfiguration configuration)
         {
-            o.AccessToken = o.AccessToken?.Trim() ?? string.Empty;
-            o.AuthenticationMode = GitLabAuthenticationMode.PersonalAccessToken;
+            services
+                .AddOptionsWithValidateOnStart<GitLabMcpOptions, ValidateGitLabMcpOptions>()
+                .Bind(configuration.GetSection(GitLabMcpOptions.SectionName));
 
-            if (o.BaseAddress is { IsAbsoluteUri: true } baseAddress)
-                o.BaseAddress = GitLabBaseAddressNormalizer.Normalize(baseAddress);
-        });
+            services.TryAddEnumerable(
+                ServiceDescriptor.Singleton<IValidateOptions<GitLabClientOptions>, ValidateGitLabClientOptions>());
+            services.AddOptions<GitLabClientOptions>().ValidateOnStart();
 
-        return services;
-    }
-
-    public static IServiceCollection AddGitLabHttpClients(this IServiceCollection services,
-        IConfiguration configuration)
-    {
-        services.AddSingleton<GitLabCircuitBreaker>();
-        services.AddTransient<GitLabResilienceHandler>();
-
-        services.AddGitLabClient(configuration)
-            .AddHttpMessageHandler<GitLabResilienceHandler>();
-
-        services.AddTransient<GitLabAuthHandler>();
-        services.AddHttpClient<IGitLabGraphQlClient, GitLabGraphQlClient>((sp, client) =>
+            services.PostConfigure<GitLabClientOptions>(o =>
             {
-                var gitlab = sp.GetRequiredService<IOptions<GitLabClientOptions>>().Value;
-                client.BaseAddress = GitLabGraphQlEndpoint.Resolve(gitlab.BaseAddress);
-                client.Timeout = gitlab.Timeout;
-                client.DefaultRequestHeaders.UserAgent.ParseAdd(gitlab.UserAgent);
-                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            })
-            .AddHttpMessageHandler<GitLabAuthHandler>()
-            .AddHttpMessageHandler<GitLabResilienceHandler>();
-        services.AddSingleton<GitLabWorkItemsClient>();
+                o.AccessToken = o.AccessToken?.Trim() ?? string.Empty;
+                o.AuthenticationMode = GitLabAuthenticationMode.PersonalAccessToken;
 
-        return services;
-    }
+                if (o.BaseAddress is { IsAbsoluteUri: true } baseAddress)
+                    o.BaseAddress = GitLabBaseAddressNormalizer.Normalize(baseAddress);
+            });
 
-    public static IServiceCollection AddGitLabSerialization(this IServiceCollection services)
-    {
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, GitLabGraphQlJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, AdminJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, CicdJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, CodeJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, DeployJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, DiscussionJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, InfraJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, LifecycleJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, MergeRequestsJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, PackagesJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, PeopleJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, PlanningJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, ProjectsJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, SearchJsonContext.Default);
-        GitLabJson.Options.TypeInfoResolverChain.Insert(1, ResourcesJsonContext.Default);
-        GitLabJson.Seal();
+            return services;
+        }
 
-        services.AddSingleton(GitLabJson.Options);
-        return services;
+        public IServiceCollection AddGitLabHttpClients(IConfiguration configuration)
+        {
+            services.AddSingleton<GitLabCircuitBreaker>();
+            services.AddTransient<GitLabResilienceHandler>();
+
+            services.AddGitLabClient(configuration)
+                .AddHttpMessageHandler<GitLabResilienceHandler>();
+
+            services.AddTransient<GitLabAuthHandler>();
+            services.AddHttpClient<IGitLabGraphQlClient, GitLabGraphQlClient>((sp, client) =>
+                {
+                    var gitlab = sp.GetRequiredService<IOptions<GitLabClientOptions>>().Value;
+                    client.BaseAddress = GitLabGraphQlEndpoint.Resolve(gitlab.BaseAddress);
+                    client.Timeout = gitlab.Timeout;
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd(gitlab.UserAgent);
+                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                })
+                .AddHttpMessageHandler<GitLabAuthHandler>()
+                .AddHttpMessageHandler<GitLabResilienceHandler>();
+            services.AddSingleton<GitLabWorkItemsClient>();
+
+            return services;
+        }
+
+        public IServiceCollection AddGitLabSerialization()
+        {
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, GitLabGraphQlJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, AdminJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, CicdJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, CodeJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, DeployJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, DiscussionJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, InfraJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, LifecycleJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, MergeRequestsJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, PackagesJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, PeopleJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, PlanningJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, ProjectsJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, SearchJsonContext.Default);
+            GitLabJson.Options.TypeInfoResolverChain.Insert(1, ResourcesJsonContext.Default);
+            GitLabJson.Seal();
+
+            services.AddSingleton(GitLabJson.Options);
+            return services;
+        }
     }
 }

@@ -6,8 +6,8 @@ builder.Services
     .AddGitLabOptions(builder.Configuration)
     .AddGitLabHttpClients(builder.Configuration)
     .AddGitLabSerialization()
-    .AddHealthChecks()
-    .AddGitLabMcpServer();
+    .AddGitLabMcpServer()
+    .AddHealthChecks();
 
 var app = builder.Build();
 

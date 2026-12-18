@@ -5,7 +5,7 @@ public static partial class ProfileCatalog
     // Terraform state protection, cluster-agent tokens, dependency scanning, error tracking and
     // attestations (InfraTools.cs) — all DevOps per CLAUDE.md's persona table ("Terraform, runners,
     // and the surrounding infrastructure").
-    private static IReadOnlyDictionary<string, ToolGrant> InfraRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> InfraRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

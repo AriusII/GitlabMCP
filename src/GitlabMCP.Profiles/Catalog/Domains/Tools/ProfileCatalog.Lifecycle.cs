@@ -13,7 +13,7 @@ public static partial class ProfileCatalog
     // the exact pattern that silently defeats an intended admin-only restriction elsewhere in this
     // catalog. Reserve Grant.AdminOnly (bare, alone) for a tool whose own [Description] actually says
     // "requires administrator access" — none of this domain's tools do.
-    private static IReadOnlyDictionary<string, ToolGrant> LifecycleRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> LifecycleRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

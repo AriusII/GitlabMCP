@@ -14,7 +14,7 @@ public static partial class ProfileCatalog
     // the bare persona directly, silently defeating "instance administrator access required" — see
     // DECISIONS.md's review-findings note (18+26). Every row below whose tool [Description] states
     // "Requires administrator access" is bare Grant.AdminOnly, full stop.
-    private static IReadOnlyDictionary<string, ToolGrant> DeployRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> DeployRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Reflection;
 using GitlabMCP.Profiles;
-using GitlabMCP.Profiles.Catalog.Domains.Tools;
+using GitlabMCP.Profiles.Catalog.Core;
 using GitlabMCP.Tools;
 using GitlabMCP.Tools.GraphQl;
 using ModelContextProtocol.Server;

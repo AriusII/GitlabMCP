@@ -5,7 +5,7 @@ public static partial class ProfileCatalog
     // Pipelines/jobs/variables/triggers (CLAUDE.md's "cicd" domain). Developer + DevOps share the
     // read-mostly pipeline/job surface (Grant.Delivery); provisioning CI/CD variables, triggers,
     // schedules and the job-token allowlist, plus the wholesale artifact wipe, are DevOps-only.
-    private static IReadOnlyDictionary<string, ToolGrant> CicdRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> CicdRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

@@ -6,7 +6,7 @@ public static partial class ProfileCatalog
     // docs/tool-catalog-by-domain.json's "code" array, mapped onto Grant flags per CLAUDE.md's
     // Maintainer/Developer/DevOps persona tables (read-mostly on code for Maintainer, full lifecycle for
     // Developer, protection/administration for DevOps).
-    private static IReadOnlyDictionary<string, ToolGrant> CodeRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> CodeRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

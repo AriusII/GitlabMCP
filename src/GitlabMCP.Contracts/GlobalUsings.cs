@@ -28,5 +28,6 @@ global using CommitSummary = GitlabMCP.Contracts.MergeRequests.CommitSummary;
 global using CommitSummary_ = GitlabMCP.Contracts.Code.CommitSummary;
 global using JobSummary = GitlabMCP.Contracts.Planning.JobSummary;
 global using JobSummary_ = GitlabMCP.Contracts.Cicd.JobSummary;
+global using PingResult = GitlabMCP.Contracts.Common.PingResult;
 global using PipelineSummary = GitlabMCP.Contracts.MergeRequests.PipelineSummary;
 global using PipelineSummary_ = GitlabMCP.Contracts.Cicd.PipelineSummary;

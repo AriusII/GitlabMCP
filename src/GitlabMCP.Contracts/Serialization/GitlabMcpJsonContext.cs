@@ -1,5 +1,3 @@
-using PingResult = GitlabMCP.Contracts.Common.PingResult;
-
 namespace GitlabMCP.Contracts.Serialization;
 
 /// <summary>

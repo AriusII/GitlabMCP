@@ -3,7 +3,7 @@ namespace GitlabMCP.Profiles.Catalog.Domains.Primitives;
 public static partial class ProfileCatalog
 {
     // The canary tool (GitlabMCP.Tools/PingTools.cs) — visible in every profile, no GitLab dependency.
-    private static IReadOnlyDictionary<string, ToolGrant> CommonRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> CommonRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {
@@ -14,7 +14,7 @@ public static partial class ProfileCatalog
     // Filled in as GitlabMCP.Tools' [McpServerPrompt] set grows (CLAUDE.md: "each profile should ship
     // its own ServerInstructions and [McpServerPrompt] set"). A row here with no matching registered
     // prompt fails AssertCatalogIsComplete by design — add the row and the prompt in the same commit.
-    private static IReadOnlyDictionary<string, PrimitiveGrant> PromptRows()
+    internal static IReadOnlyDictionary<string, PrimitiveGrant> PromptRows()
     {
         return new Dictionary<string, PrimitiveGrant>(StringComparer.Ordinal)
         {

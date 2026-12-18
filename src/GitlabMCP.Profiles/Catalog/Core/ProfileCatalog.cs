@@ -15,15 +15,17 @@ namespace GitlabMCP.Profiles.Catalog.Core;
 /// </summary>
 public static class ProfileCatalog
 {
-    private static readonly Lazy<FrozenDictionary<string, ToolGrant>> ToolGrants = new(BuildToolGrants);
-    private static readonly Lazy<FrozenDictionary<string, PrimitiveGrant>> PromptGrants = new(BuildPromptGrants);
-    private static readonly Lazy<FrozenDictionary<string, PrimitiveGrant>> ResourceGrants = new(BuildResourceGrants);
+    private static readonly Lazy<FrozenDictionary<string, ToolGrant>> ToolGrantsCache = new(BuildToolGrants);
+    private static readonly Lazy<FrozenDictionary<string, PrimitiveGrant>> PromptGrantsCache = new(BuildPromptGrants);
 
-    public static FrozenDictionary<string, ToolGrant> ToolGrants => ToolGrants.Value;
-    public static FrozenDictionary<string, PrimitiveGrant> PromptGrants => PromptGrants.Value;
+    private static readonly Lazy<FrozenDictionary<string, PrimitiveGrant>> ResourceGrantsCache =
+        new(BuildResourceGrants);
+
+    public static FrozenDictionary<string, ToolGrant> ToolGrants => ToolGrantsCache.Value;
+    public static FrozenDictionary<string, PrimitiveGrant> PromptGrants => PromptGrantsCache.Value;
 
     /// <summary>DEC-023: exists from the first resource ever added — no grace period of implicit universal grant.</summary>
-    public static FrozenDictionary<string, PrimitiveGrant> ResourceGrants => ResourceGrants.Value;
+    public static FrozenDictionary<string, PrimitiveGrant> ResourceGrants => ResourceGrantsCache.Value;
 
     private static FrozenDictionary<string, ToolGrant> BuildToolGrants()
     {

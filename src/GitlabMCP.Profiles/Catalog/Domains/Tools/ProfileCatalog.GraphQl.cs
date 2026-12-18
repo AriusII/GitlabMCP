@@ -2,7 +2,7 @@ namespace GitlabMCP.Profiles.Catalog.Domains.Tools;
 
 public static partial class ProfileCatalog
 {
-    private static IReadOnlyDictionary<string, ToolGrant> GraphQlRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> GraphQlRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

@@ -7,7 +7,7 @@ public static partial class ProfileCatalog
     // (issues/tasks/milestones/boards/labels) is shared by Maintainer and Developer (Grant.Planning);
     // the two resource-group tools are CI/CD-adjacent and instead follow the "code, group and project
     // management that supports [MR/PR lifecycle]" line under Developer, plus DevOps (Grant.Delivery).
-    private static IReadOnlyDictionary<string, ToolGrant> PlanningRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> PlanningRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

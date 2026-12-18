@@ -8,3 +8,4 @@ global using GitlabMCP.Profiles.Gate;
 global using GitlabMCP.Profiles.Instructions;
 global using Microsoft.Extensions.DependencyInjection;
 global using ModelContextProtocol.Server;
+global using ProfileCatalog = GitlabMCP.Profiles.Catalog.Core.ProfileCatalog;

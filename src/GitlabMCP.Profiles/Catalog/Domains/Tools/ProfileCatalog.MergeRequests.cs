@@ -6,7 +6,7 @@ public static partial class ProfileCatalog
     // "MR/PR lifecycle ... and the code/group/project management that supports them"). The two tools
     // that also touch merge trains (a DevOps/Platform concern per the DevOps persona's CI/CD scope) are
     // granted Grant.Delivery (Developer|DevOps) instead of Grant.Developer alone.
-    private static IReadOnlyDictionary<string, ToolGrant> MergeRequestsRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> MergeRequestsRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

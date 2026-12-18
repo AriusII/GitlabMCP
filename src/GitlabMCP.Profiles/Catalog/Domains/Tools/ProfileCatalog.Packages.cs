@@ -4,7 +4,7 @@ public static partial class ProfileCatalog
 {
     // Package registries & container registry (CLAUDE.md's DevOps persona table: "ContainerRegistry,
     // Packages*"). Every tool in this domain's catalog entry is DevOps-only.
-    private static IReadOnlyDictionary<string, ToolGrant> PackagesRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> PackagesRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

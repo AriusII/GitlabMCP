@@ -16,7 +16,7 @@ public static partial class ProfileCatalog
     // no admin-only language in its own [Description] and is a plain project/group-scoped operation, so
     // the AdminOnly bit some of these previously carried was dropped as redundant with the persona bit
     // already covering FullPermission via "grant != Grant.None".
-    private static IReadOnlyDictionary<string, ToolGrant> PeopleRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> PeopleRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

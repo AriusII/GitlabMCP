@@ -1,9 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
-        <ProjectReference Include="..\GitlabMCP.Abstractions\GitlabMCP.Abstractions.csproj"/>
-    </ItemGroup>
-
-    <ItemGroup>
         <PackageReference Include="ModelContextProtocol.Core"/>
     </ItemGroup>
 </Project>

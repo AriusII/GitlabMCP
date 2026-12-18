@@ -14,7 +14,7 @@ public static partial class ProfileCatalog
     // silently defeating that requirement — see DECISIONS.md's review-findings note (18+26).
     // gitlab_list_storage_moves has no such admin-only wording in its own [Description] ("self-managed
     // instances only", not "administrators only") and stays a plain Grant.DevOps operational tool.
-    private static IReadOnlyDictionary<string, ToolGrant> ProjectsRows()
+    internal static IReadOnlyDictionary<string, ToolGrant> ProjectsRows()
     {
         return new Dictionary<string, ToolGrant>(StringComparer.Ordinal)
         {

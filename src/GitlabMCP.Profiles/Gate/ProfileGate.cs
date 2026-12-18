@@ -1,5 +1,3 @@
-using ProfileCatalog = GitlabMCP.Profiles.Catalog.Core.ProfileCatalog;
-
 namespace GitlabMCP.Profiles.Gate;
 
 /// <summary>
