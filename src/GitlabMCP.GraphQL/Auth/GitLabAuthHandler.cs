@@ -1,4 +1,4 @@
-namespace GitlabMCP.GraphQL;
+namespace GitlabMCP.GraphQL.Auth;
 
 /// <summary>Applies the same PRIVATE-TOKEN authentication header as the REST client configuration.</summary>
 public sealed class GitLabAuthHandler(IOptions<GitLabClientOptions> options) : DelegatingHandler

@@ -1,4 +1,4 @@
-namespace GitlabMCP.Abstractions;
+namespace GitlabMCP.Abstractions.Uris;
 
 public static class GitLabBaseAddressNormalizer
 {

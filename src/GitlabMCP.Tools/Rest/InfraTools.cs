@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     Terraform state protection, cluster-agent tokens, dependency scanning, error tracking and

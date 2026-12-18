@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     People-domain tools: users, members, tokens and access (CLAUDE.md's "Users, members, tokens, access"

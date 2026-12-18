@@ -1,5 +1,6 @@
 using System.Net;
 using GitLab.Client.Configuration;
+using GitlabMCP.GraphQL.Auth;
 using Microsoft.Extensions.Options;
 
 namespace GitlabMCP.Tests.GraphQL;

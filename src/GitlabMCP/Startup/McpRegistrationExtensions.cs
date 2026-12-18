@@ -1,3 +1,8 @@
+using GitlabMCP.Abstractions.Options;
+using GitlabMCP.Profiles.Gate;
+using GitlabMCP.Tools.GraphQl;
+using GitlabMCP.Tools.Rest;
+
 namespace GitlabMCP.Startup;
 
 internal static class McpRegistrationExtensions

@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     Instance administration, webhooks, integrations and audit tools: appearance branding, feature flags,

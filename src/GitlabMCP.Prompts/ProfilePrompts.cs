@@ -5,7 +5,7 @@ public sealed class ProfilePrompts
 {
     [McpServerPrompt(Name = "gitlab_maintainer_guide")]
     [Description("How to use planning tools: issues, milestones, iterations, labels, boards, and GraphQL epics.")]
-    public string MaintainerGuide()
+    public static string MaintainerGuide()
     {
         return "Use gitlab_list_issues / gitlab_graphql_get_epic / gitlab_graphql_list_epics to survey open work before creating "
                + "anything new. Prefer updating an existing issue or epic over creating a duplicate. Epics and "
@@ -17,7 +17,7 @@ public sealed class ProfilePrompts
     [McpServerPrompt(Name = "gitlab_developer_guide")]
     [Description(
         "How to use this server's merge-request and code tools: branches, commits, files, reviews, pipelines.")]
-    public string DeveloperGuide()
+    public static string DeveloperGuide()
     {
         return "Check gitlab_list_merge_request_pipelines before merging — a red pipeline should block a merge "
                + "even if the diff looks correct. Use gitlab_create_branch from the target branch's latest commit, "
@@ -29,7 +29,7 @@ public sealed class ProfilePrompts
     [McpServerPrompt(Name = "gitlab_devops_guide")]
     [Description(
         "How to use this server's CI/CD and infrastructure tools: pipelines, runners, variables, registries, environments.")]
-    public string DevOpsGuide()
+    public static string DevOpsGuide()
     {
         return "Prefer gitlab_validate_ci_config before gitlab_create_pipeline when a .gitlab-ci.yml change is "
                + "involved — a syntax error caught before triggering a pipeline saves a wasted runner minute. "
@@ -39,7 +39,7 @@ public sealed class ProfilePrompts
 
     [McpServerPrompt(Name = "gitlab_api_surface_guide")]
     [Description("How to choose between REST v4 tools and GraphQL tools in this server.")]
-    public string ApiSurfaceGuide()
+    public static string ApiSurfaceGuide()
     {
         return "Use gitlab_* tools for GitLab REST v4 operations (projects, merge requests, pipelines, repos, and "
                + "administration). Use gitlab_graphql_* tools for GraphQL epic/work-item operations. Keep IDs in "

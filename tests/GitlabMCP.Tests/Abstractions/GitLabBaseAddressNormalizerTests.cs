@@ -1,3 +1,5 @@
+using GitlabMCP.Abstractions.Uris;
+
 namespace GitlabMCP.Tests.Abstractions;
 
 /// <summary>

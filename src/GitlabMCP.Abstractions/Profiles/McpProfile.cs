@@ -1,4 +1,4 @@
-namespace GitlabMCP.Abstractions;
+namespace GitlabMCP.Abstractions.Profiles;
 
 /// <summary>
 ///     The four operator-selectable profiles (CLAUDE.md §Target architecture: profiles). Resolved exactly

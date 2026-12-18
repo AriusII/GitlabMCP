@@ -1,4 +1,4 @@
-namespace GitlabMCP.GraphQL;
+namespace GitlabMCP.GraphQL.Client;
 
 /// <summary>
 ///     Throws once more than <paramref name="maxBytes" /> have been read, mid-stream. A poisoned or

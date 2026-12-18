@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     Projects/groups/namespaces tools. Constructor-injects only the narrow <c>I&lt;Resource&gt;Client</c>

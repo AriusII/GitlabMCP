@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     Package registries and container registry tools (domain "packages") — DevOps-only per

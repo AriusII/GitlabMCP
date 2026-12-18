@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     Pipelines, jobs, CI/CD variables and pipeline triggers (domain "cicd"). Every tool here returns

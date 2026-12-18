@@ -1,10 +1,6 @@
-namespace GitlabMCP.GraphQL;
+using GitlabMCP.GraphQL.Models;
 
-public interface IGitLabGraphQlClient
-{
-    Task<GraphQLResponse<TData>> ExecuteAsync<TVariables, TData>(
-        GraphQLRequest<TVariables> request, CancellationToken cancellationToken);
-}
+namespace GitlabMCP.GraphQL.Client;
 
 /// <summary>
 ///     Hand-rolled GraphQL-over-HTTP client (DEC-020/021 — neither <c>GraphQL.Client</c> nor StrawberryShake
@@ -17,14 +13,14 @@ public sealed class GitLabGraphQlClient(HttpClient httpClient, JsonSerializerOpt
 {
     private const long MaxResponseBytes = 8 * 1024 * 1024; // mcp-untrusted-content §6: cap total response bytes.
 
-    public async Task<GraphQLResponse<TData>> ExecuteAsync<TVariables, TData>(
-        GraphQLRequest<TVariables> request,
+    public async Task<GraphQlResponse<TData>> ExecuteAsync<TVariables, TData>(
+        GraphQlRequest<TVariables> request,
         CancellationToken cancellationToken)
     {
         var requestTypeInfo =
-            (JsonTypeInfo<GraphQLRequest<TVariables>>)jsonOptions.GetTypeInfo(typeof(GraphQLRequest<TVariables>));
+            (JsonTypeInfo<GraphQlRequest<TVariables>>)jsonOptions.GetTypeInfo(typeof(GraphQlRequest<TVariables>));
         var responseTypeInfo =
-            (JsonTypeInfo<GraphQLResponse<TData>>)jsonOptions.GetTypeInfo(typeof(GraphQLResponse<TData>));
+            (JsonTypeInfo<GraphQlResponse<TData>>)jsonOptions.GetTypeInfo(typeof(GraphQlResponse<TData>));
 
         using var content = new ReadOnlyMemoryContent(JsonSerializer.SerializeToUtf8Bytes(request, requestTypeInfo));
         content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
@@ -55,7 +51,7 @@ public sealed class GitLabGraphQlClient(HttpClient httpClient, JsonSerializerOpt
             await using var body = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
             await using var bounded = new BoundedReadStream(body, MaxResponseBytes);
 
-            GraphQLResponse<TData> parsed;
+            GraphQlResponse<TData> parsed;
             try
             {
                 parsed = await JsonSerializer.DeserializeAsync(bounded, responseTypeInfo, cancellationToken)

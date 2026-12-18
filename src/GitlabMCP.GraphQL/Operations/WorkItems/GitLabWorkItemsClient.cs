@@ -1,3 +1,6 @@
+using GitlabMCP.GraphQL.Client;
+using GitlabMCP.GraphQL.Models;
+
 namespace GitlabMCP.GraphQL.Operations.WorkItems;
 
 /// <summary>
@@ -17,7 +20,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
     {
         var clampedFirst = Math.Clamp(first, 1, MaxPageSize);
         var response = await client.ExecuteAsync<ListGroupEpicsVariables, ListGroupEpicsData>(
-            new GraphQLRequest<ListGroupEpicsVariables>(
+            new GraphQlRequest<ListGroupEpicsVariables>(
                 WorkItemQueries.ListGroupEpics,
                 new ListGroupEpicsVariables(groupFullPath, clampedFirst, after, search, state)),
             cancellationToken);
@@ -33,7 +36,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
         CancellationToken cancellationToken)
     {
         var response = await client.ExecuteAsync<GetEpicByIidVariables, GetEpicByIidData>(
-            new GraphQLRequest<GetEpicByIidVariables>(WorkItemQueries.GetEpicByIid,
+            new GraphQlRequest<GetEpicByIidVariables>(WorkItemQueries.GetEpicByIid,
                 new GetEpicByIidVariables(groupFullPath, iid)),
             cancellationToken);
 
@@ -51,7 +54,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
     public async Task<string> ResolveEpicWorkItemTypeIdAsync(string groupFullPath, CancellationToken cancellationToken)
     {
         var response = await client.ExecuteAsync<GetEpicWorkItemTypeIdVariables, GetEpicWorkItemTypeIdData>(
-            new GraphQLRequest<GetEpicWorkItemTypeIdVariables>(WorkItemQueries.GetEpicWorkItemTypeId,
+            new GraphQlRequest<GetEpicWorkItemTypeIdVariables>(WorkItemQueries.GetEpicWorkItemTypeId,
                 new GetEpicWorkItemTypeIdVariables(groupFullPath)),
             cancellationToken);
 
@@ -72,7 +75,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
     public async Task<WorkItemNode> CreateEpicAsync(WorkItemCreateInput input, CancellationToken cancellationToken)
     {
         var response = await client.ExecuteAsync<CreateEpicVariables, CreateEpicData>(
-            new GraphQLRequest<CreateEpicVariables>(WorkItemQueries.CreateEpic, new CreateEpicVariables(input)),
+            new GraphQlRequest<CreateEpicVariables>(WorkItemQueries.CreateEpic, new CreateEpicVariables(input)),
             cancellationToken);
 
         ThrowOnTopLevelErrors(response);
@@ -86,7 +89,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
     public async Task<WorkItemNode> UpdateEpicAsync(WorkItemUpdateInput input, CancellationToken cancellationToken)
     {
         var response = await client.ExecuteAsync<UpdateEpicVariables, UpdateEpicData>(
-            new GraphQLRequest<UpdateEpicVariables>(WorkItemQueries.UpdateEpic, new UpdateEpicVariables(input)),
+            new GraphQlRequest<UpdateEpicVariables>(WorkItemQueries.UpdateEpic, new UpdateEpicVariables(input)),
             cancellationToken);
 
         ThrowOnTopLevelErrors(response);
@@ -100,7 +103,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
     public async Task<string> DeleteEpicAsync(string workItemId, CancellationToken cancellationToken)
     {
         var response = await client.ExecuteAsync<DeleteEpicVariables, DeleteEpicData>(
-            new GraphQLRequest<DeleteEpicVariables>(WorkItemQueries.DeleteEpic,
+            new GraphQlRequest<DeleteEpicVariables>(WorkItemQueries.DeleteEpic,
                 new DeleteEpicVariables(new WorkItemDeleteInput(workItemId))),
             cancellationToken);
 
@@ -115,7 +118,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
         CancellationToken cancellationToken)
     {
         var response = await client.ExecuteAsync<AddNoteToEpicVariables, AddNoteToEpicData>(
-            new GraphQLRequest<AddNoteToEpicVariables>(WorkItemQueries.AddNoteToEpic,
+            new GraphQlRequest<AddNoteToEpicVariables>(WorkItemQueries.AddNoteToEpic,
                 new AddNoteToEpicVariables(new CreateNoteInput(workItemId, body, internalNote))),
             cancellationToken);
 
@@ -131,7 +134,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
     {
         var clampedFirst = Math.Clamp(first, 1, MaxPageSize);
         var response = await client.ExecuteAsync<GetEpicChildrenVariables, GetEpicChildrenData>(
-            new GraphQLRequest<GetEpicChildrenVariables>(WorkItemQueries.GetEpicChildren,
+            new GraphQlRequest<GetEpicChildrenVariables>(WorkItemQueries.GetEpicChildren,
                 new GetEpicChildrenVariables(workItemId, clampedFirst, after)),
             cancellationToken);
 
@@ -143,7 +146,7 @@ public sealed class GitLabWorkItemsClient(IGitLabGraphQlClient client)
                    $"Work item {workItemId} was not found or is not visible to the configured token.");
     }
 
-    private static void ThrowOnTopLevelErrors<TData>(GraphQLResponse<TData> response)
+    private static void ThrowOnTopLevelErrors<TData>(GraphQlResponse<TData> response)
     {
         if (response.Errors is not { Count: > 0 } errors) return;
 

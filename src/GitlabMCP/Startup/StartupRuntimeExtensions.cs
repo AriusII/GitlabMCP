@@ -1,3 +1,6 @@
+using GitlabMCP.Abstractions.Options;
+using GitlabMCP.Profiles.Gate;
+
 namespace GitlabMCP.Startup;
 
 internal static class StartupRuntimeExtensions

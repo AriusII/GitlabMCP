@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     Notes, discussions & reactions tools. Every payload here can carry GitLab-authored text (comment

@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     Import/export, ML experiment tracking and Duo Chat tools ("lifecycle" domain). Constructor-injects

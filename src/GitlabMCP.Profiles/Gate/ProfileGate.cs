@@ -1,4 +1,9 @@
-namespace GitlabMCP.Profiles;
+using GitlabMCP.Abstractions.Profiles;
+using GitlabMCP.Profiles.Contracts;
+using GitlabMCP.Profiles.Instructions;
+using ProfileCatalog = GitlabMCP.Profiles.Catalog.Core.ProfileCatalog;
+
+namespace GitlabMCP.Profiles.Gate;
 
 /// <summary>
 ///     Removes every primitive the active <see cref="McpProfile" /> does not grant, from

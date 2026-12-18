@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     Repository/files/branches/commits tools (domain "code"). Every tool here returns GitLab-authored text

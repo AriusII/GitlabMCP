@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     Search, analytics, wiki, snippet and template tools (domain "search"), plus the instance-admin Zoekt

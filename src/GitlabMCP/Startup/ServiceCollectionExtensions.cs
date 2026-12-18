@@ -1,3 +1,8 @@
+using GitlabMCP.Abstractions.Options;
+using GitlabMCP.Abstractions.Uris;
+using GitlabMCP.GraphQL.Auth;
+using GitlabMCP.GraphQL.Client;
+
 namespace GitlabMCP.Startup;
 
 internal static class ServiceCollectionExtensions

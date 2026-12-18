@@ -1,3 +1,5 @@
+using GitlabMCP.Abstractions.Options;
+
 namespace GitlabMCP.Options;
 
 /// <summary>

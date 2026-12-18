@@ -1,4 +1,4 @@
-namespace GitlabMCP.GraphQL;
+namespace GitlabMCP.GraphQL.Client;
 
 public static class GitLabGraphQlEndpoint
 {

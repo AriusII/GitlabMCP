@@ -1,4 +1,6 @@
-namespace GitlabMCP.Profiles;
+using GitlabMCP.Abstractions.Profiles;
+
+namespace GitlabMCP.Profiles.Instructions;
 
 /// <summary>
 ///     The per-profile system message (CLAUDE.md: "each profile should ship its own ServerInstructions").

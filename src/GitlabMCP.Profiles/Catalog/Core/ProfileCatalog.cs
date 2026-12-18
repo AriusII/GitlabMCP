@@ -1,4 +1,7 @@
-namespace GitlabMCP.Profiles;
+using GitlabMCP.Profiles.Contracts;
+using GitlabMCP.Profiles.Gate;
+
+namespace GitlabMCP.Profiles.Catalog.Core;
 
 /// <summary>
 ///     The single, data-driven map from a primitive's wire name to the profile(s) that grant it
@@ -15,35 +18,35 @@ namespace GitlabMCP.Profiles;
 /// </summary>
 public static partial class ProfileCatalog
 {
-    private static readonly Lazy<FrozenDictionary<string, ToolGrant>> _toolGrants = new(BuildToolGrants);
-    private static readonly Lazy<FrozenDictionary<string, PrimitiveGrant>> _promptGrants = new(BuildPromptGrants);
-    private static readonly Lazy<FrozenDictionary<string, PrimitiveGrant>> _resourceGrants = new(BuildResourceGrants);
+    private static readonly Lazy<FrozenDictionary<string, ToolGrant>> ToolGrants = new(BuildToolGrants);
+    private static readonly Lazy<FrozenDictionary<string, PrimitiveGrant>> PromptGrants = new(BuildPromptGrants);
+    private static readonly Lazy<FrozenDictionary<string, PrimitiveGrant>> ResourceGrants = new(BuildResourceGrants);
 
-    public static FrozenDictionary<string, ToolGrant> ToolGrants => _toolGrants.Value;
-    public static FrozenDictionary<string, PrimitiveGrant> PromptGrants => _promptGrants.Value;
+    public static FrozenDictionary<string, ToolGrant> ToolGrants => ToolGrants.Value;
+    public static FrozenDictionary<string, PrimitiveGrant> PromptGrants => PromptGrants.Value;
 
     /// <summary>DEC-023: exists from the first resource ever added — no grace period of implicit universal grant.</summary>
-    public static FrozenDictionary<string, PrimitiveGrant> ResourceGrants => _resourceGrants.Value;
+    public static FrozenDictionary<string, PrimitiveGrant> ResourceGrants => ResourceGrants.Value;
 
     private static FrozenDictionary<string, ToolGrant> BuildToolGrants()
     {
         IReadOnlyDictionary<string, ToolGrant>[] domains =
         [
-            CommonRows(),
-            PlanningRows(),
-            DiscussionRows(),
-            MergeRequestsRows(),
-            CodeRows(),
-            PeopleRows(),
-            ProjectsRows(),
-            CicdRows(),
-            PackagesRows(),
-            SearchRows(),
-            InfraRows(),
-            DeployRows(),
-            AdminRows(),
-            LifecycleRows(),
-            GraphQlRows()
+            Domains.Primitives.ProfileCatalog.CommonRows(),
+            Domains.Tools.ProfileCatalog.PlanningRows(),
+            Domains.Tools.ProfileCatalog.DiscussionRows(),
+            Domains.Tools.ProfileCatalog.MergeRequestsRows(),
+            Domains.Tools.ProfileCatalog.CodeRows(),
+            Domains.Tools.ProfileCatalog.PeopleRows(),
+            Domains.Tools.ProfileCatalog.ProjectsRows(),
+            Domains.Tools.ProfileCatalog.CicdRows(),
+            Domains.Tools.ProfileCatalog.PackagesRows(),
+            Domains.Tools.ProfileCatalog.SearchRows(),
+            Domains.Tools.ProfileCatalog.InfraRows(),
+            Domains.Tools.ProfileCatalog.DeployRows(),
+            Domains.Tools.ProfileCatalog.AdminRows(),
+            Domains.Tools.ProfileCatalog.LifecycleRows(),
+            Domains.Tools.ProfileCatalog.GraphQlRows()
         ];
 
         var merged = new Dictionary<string, ToolGrant>(StringComparer.Ordinal);
@@ -56,11 +59,11 @@ public static partial class ProfileCatalog
 
     private static FrozenDictionary<string, PrimitiveGrant> BuildPromptGrants()
     {
-        return PromptRows().ToFrozenDictionary(StringComparer.Ordinal);
+        return Domains.Primitives.ProfileCatalog.PromptRows().ToFrozenDictionary(StringComparer.Ordinal);
     }
 
     private static FrozenDictionary<string, PrimitiveGrant> BuildResourceGrants()
     {
-        return ResourceRows().ToFrozenDictionary(StringComparer.Ordinal);
+        return Domains.Primitives.ProfileCatalog.ResourceRows().ToFrozenDictionary(StringComparer.Ordinal);
     }
 }

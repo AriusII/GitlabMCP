@@ -1,3 +1,6 @@
+using GitlabMCP.Abstractions.Options;
+using GitlabMCP.Abstractions.Profiles;
+
 namespace GitlabMCP.Tests.Abstractions;
 
 /// <summary>DEC-004's fallback contract: absent -&gt; Maintainer, present-but-valid resolves case-insensitively.</summary>

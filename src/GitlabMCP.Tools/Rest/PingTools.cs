@@ -1,4 +1,6 @@
-namespace GitlabMCP.Tools;
+using GitlabMCP.Abstractions.Options;
+
+namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
 ///     A canary tool with no GitLab dependency at all — proves the host, the profile gate, and the JSON

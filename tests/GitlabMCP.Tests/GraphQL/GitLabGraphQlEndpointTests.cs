@@ -1,3 +1,5 @@
+using GitlabMCP.GraphQL.Client;
+
 namespace GitlabMCP.Tests.GraphQL;
 
 /// <summary>

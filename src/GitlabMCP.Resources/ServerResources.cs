@@ -1,3 +1,6 @@
+using GitlabMCP.Abstractions.Options;
+using GitlabMCP.Contracts.Common;
+
 namespace GitlabMCP.Resources;
 
 /// <summary>

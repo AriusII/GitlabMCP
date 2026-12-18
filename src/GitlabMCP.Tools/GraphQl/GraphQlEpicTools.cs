@@ -1,4 +1,4 @@
-namespace GitlabMCP.Tools;
+namespace GitlabMCP.Tools.GraphQl;
 
 /// <summary>
 ///     GraphQL epic/work-item tools. Tool names are intentionally prefixed with <c>gitlab_graphql_*</c> to
