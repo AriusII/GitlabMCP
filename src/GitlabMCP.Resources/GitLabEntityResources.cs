@@ -50,7 +50,8 @@ public sealed class GitLabEntityResources(
 
     [McpServerResource(Name = "gitlab_graphql_epic", UriTemplate = "gitlab://graphql/epic/{groupId}/{iid}",
         MimeType = "application/json")]
-    [Description("GraphQL: one GitLab epic's full detail (requires Premium/Ultimate), addressable directly as context.")]
+    [Description(
+        "GraphQL: one GitLab epic's full detail (requires Premium/Ultimate), addressable directly as context.")]
     public async Task<ReadResourceResult> GetEpicAsync(
         [Description("Group: numeric id or URL-encoded full path.")]
         string groupId,
@@ -99,7 +100,8 @@ public sealed class GitLabEntityResources(
 
     [McpServerResource(Name = "gitlab_pipeline", UriTemplate = "gitlab://pipeline/{projectId}/{pipelineId}",
         MimeType = "application/json")]
-    [Description("REST v4: one CI/CD pipeline's full status, timing and metadata by id, addressable directly as context.")]
+    [Description(
+        "REST v4: one CI/CD pipeline's full status, timing and metadata by id, addressable directly as context.")]
     public async Task<ReadResourceResult> GetPipelineAsync(
         [Description("Project: numeric id or URL-encoded \"namespace/path\".")]
         string projectId,
@@ -114,7 +116,8 @@ public sealed class GitLabEntityResources(
 
     [McpServerResource(Name = "gitlab_release", UriTemplate = "gitlab://release/{projectId}/{tagName}",
         MimeType = "application/json")]
-    [Description("REST v4: one release's notes, milestones and metadata by its Git tag, addressable directly as context.")]
+    [Description(
+        "REST v4: one release's notes, milestones and metadata by its Git tag, addressable directly as context.")]
     public async Task<ReadResourceResult> GetReleaseAsync(
         [Description("Project: numeric id or URL-encoded \"namespace/path\".")]
         string projectId,

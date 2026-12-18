@@ -1,5 +1,3 @@
-using GitlabMCP.Abstractions.Profiles;
-
 namespace GitlabMCP.Abstractions.Options;
 
 /// <summary>

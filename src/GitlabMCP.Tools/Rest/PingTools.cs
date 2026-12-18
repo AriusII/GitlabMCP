@@ -1,5 +1,3 @@
-using GitlabMCP.Abstractions.Options;
-
 namespace GitlabMCP.Tools.Rest;
 
 /// <summary>

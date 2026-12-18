@@ -1,6 +1,3 @@
-using GitlabMCP.Abstractions.Profiles;
-using GitlabMCP.Profiles.Contracts;
-
 namespace GitlabMCP.Profiles.Catalog.Domains.Primitives;
 
 public static partial class ProfileCatalog

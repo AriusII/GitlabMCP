@@ -1,8 +1,3 @@
-using GitlabMCP.Abstractions.Options;
-using GitlabMCP.Abstractions.Uris;
-using GitlabMCP.GraphQL.Auth;
-using GitlabMCP.GraphQL.Client;
-
 namespace GitlabMCP.Startup;
 
 internal static class ServiceCollectionExtensions
@@ -29,7 +24,8 @@ internal static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddGitLabHttpClients(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddGitLabHttpClients(this IServiceCollection services,
+        IConfiguration configuration)
     {
         services.AddSingleton<GitLabCircuitBreaker>();
         services.AddTransient<GitLabResilienceHandler>();

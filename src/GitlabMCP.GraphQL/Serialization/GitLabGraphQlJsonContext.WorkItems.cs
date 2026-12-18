@@ -1,5 +1,3 @@
-using GitlabMCP.GraphQL.Models;
-
 namespace GitlabMCP.GraphQL.Serialization;
 
 [JsonSerializable(typeof(GraphQlError))]

@@ -1,5 +1,3 @@
-using GitlabMCP.GraphQL.Client;
-
 namespace GitlabMCP.Options;
 
 internal sealed class ValidateGitLabClientOptions(IConfiguration configuration) : IValidateOptions<GitLabClientOptions>

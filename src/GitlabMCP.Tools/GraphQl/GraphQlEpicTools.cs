@@ -43,7 +43,8 @@ public sealed class GraphQlEpicTools(GitLabWorkItemsClient workItems)
     }
 
     [McpServerTool(Name = "gitlab_graphql_get_epic", ReadOnly = true, OpenWorld = false)]
-    [Description("GraphQL: gets one epic by its group and iid, including description, labels, assignees, dates and hierarchy.")]
+    [Description(
+        "GraphQL: gets one epic by its group and iid, including description, labels, assignees, dates and hierarchy.")]
     public async Task<CallToolResult> GetEpicAsync(
         [Description("The group's numeric id or full path.")]
         string group,
@@ -92,9 +93,11 @@ public sealed class GraphQlEpicTools(GitLabWorkItemsClient workItems)
 
     [McpServerTool(Name = "gitlab_graphql_update_epic", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
-    [Description("GraphQL: updates an epic's title, description, state, or dates. Only the fields supplied are changed.")]
+    [Description(
+        "GraphQL: updates an epic's title, description, state, or dates. Only the fields supplied are changed.")]
     public async Task<CallToolResult> UpdateEpicAsync(
-        [Description("The epic's global id (gid://gitlab/WorkItem/... — from gitlab_graphql_get_epic or gitlab_graphql_list_epics).")]
+        [Description(
+            "The epic's global id (gid://gitlab/WorkItem/... — from gitlab_graphql_get_epic or gitlab_graphql_list_epics).")]
         string workItemId,
         [Description("New title, or omitted to leave unchanged.")]
         string? title = null,

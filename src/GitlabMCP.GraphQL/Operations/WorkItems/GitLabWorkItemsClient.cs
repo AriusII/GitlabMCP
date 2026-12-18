@@ -1,6 +1,3 @@
-using GitlabMCP.GraphQL.Client;
-using GitlabMCP.GraphQL.Models;
-
 namespace GitlabMCP.GraphQL.Operations.WorkItems;
 
 /// <summary>

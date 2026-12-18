@@ -7,11 +7,12 @@ public sealed class ProfilePrompts
     [Description("How to use planning tools: issues, milestones, iterations, labels, boards, and GraphQL epics.")]
     public static string MaintainerGuide()
     {
-        return "Use gitlab_list_issues / gitlab_graphql_get_epic / gitlab_graphql_list_epics to survey open work before creating "
-               + "anything new. Prefer updating an existing issue or epic over creating a duplicate. Epics and "
-               + "issues both support labels, milestones and iterations — set them so the board and roadmap stay "
-               + "accurate. In Maintainer profile, merge and CI mutation tools are intentionally not exposed; "
-               + "switch profile when you need code or pipeline execution actions.";
+        return
+            "Use gitlab_list_issues / gitlab_graphql_get_epic / gitlab_graphql_list_epics to survey open work before creating "
+            + "anything new. Prefer updating an existing issue or epic over creating a duplicate. Epics and "
+            + "issues both support labels, milestones and iterations — set them so the board and roadmap stay "
+            + "accurate. In Maintainer profile, merge and CI mutation tools are intentionally not exposed; "
+            + "switch profile when you need code or pipeline execution actions.";
     }
 
     [McpServerPrompt(Name = "gitlab_developer_guide")]

@@ -1,5 +1,3 @@
-using GitlabMCP.GraphQL.Client;
-
 namespace GitlabMCP.Errors;
 
 /// <summary>

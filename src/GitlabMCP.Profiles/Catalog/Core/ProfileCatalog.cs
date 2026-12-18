@@ -1,6 +1,3 @@
-using GitlabMCP.Profiles.Contracts;
-using GitlabMCP.Profiles.Gate;
-
 namespace GitlabMCP.Profiles.Catalog.Core;
 
 /// <summary>
@@ -16,7 +13,7 @@ namespace GitlabMCP.Profiles.Catalog.Core;
 ///     every request for every primitive (DEC-004's per-request removal pass), and the table never changes
 ///     after startup.
 /// </summary>
-public static partial class ProfileCatalog
+public static class ProfileCatalog
 {
     private static readonly Lazy<FrozenDictionary<string, ToolGrant>> ToolGrants = new(BuildToolGrants);
     private static readonly Lazy<FrozenDictionary<string, PrimitiveGrant>> PromptGrants = new(BuildPromptGrants);

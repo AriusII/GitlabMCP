@@ -2,5 +2,9 @@
 
 global using System.Collections.Frozen;
 global using GitlabMCP.Abstractions;
+global using GitlabMCP.Abstractions.Profiles;
+global using GitlabMCP.Profiles.Contracts;
+global using GitlabMCP.Profiles.Gate;
+global using GitlabMCP.Profiles.Instructions;
 global using Microsoft.Extensions.DependencyInjection;
 global using ModelContextProtocol.Server;

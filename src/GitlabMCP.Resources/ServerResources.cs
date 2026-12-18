@@ -1,6 +1,3 @@
-using GitlabMCP.Abstractions.Options;
-using GitlabMCP.Contracts.Common;
-
 namespace GitlabMCP.Resources;
 
 /// <summary>
@@ -54,7 +51,6 @@ public sealed class ServerResources(IOptions<GitLabMcpOptions> mcpOptions, IOpti
     public static ReadResourceResult GetServerApiSurfaces()
     {
         var surfaces = new ServerApiSurfacesResource(
-            Rest:
             [
                 new ApiSurfaceDescription(
                     "GitLab REST v4",
@@ -62,7 +58,6 @@ public sealed class ServerResources(IOptions<GitLabMcpOptions> mcpOptions, IOpti
                     "gitlab://",
                     "Project/group/user/code/CI administration and repository workflows via GitLab.Client REST clients.")
             ],
-            GraphQl:
             [
                 new ApiSurfaceDescription(
                     "GitLab GraphQL",

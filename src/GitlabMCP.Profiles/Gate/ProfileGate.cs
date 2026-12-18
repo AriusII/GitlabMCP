@@ -1,6 +1,3 @@
-using GitlabMCP.Abstractions.Profiles;
-using GitlabMCP.Profiles.Contracts;
-using GitlabMCP.Profiles.Instructions;
 using ProfileCatalog = GitlabMCP.Profiles.Catalog.Core.ProfileCatalog;
 
 namespace GitlabMCP.Profiles.Gate;

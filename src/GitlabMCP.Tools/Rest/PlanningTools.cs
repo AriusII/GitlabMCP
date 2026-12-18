@@ -1,10 +1,8 @@
-using GitlabMCP.Tools.GraphQl;
-
 namespace GitlabMCP.Tools.Rest;
 
 /// <summary>
-/// Planning-domain REST tools for issues, milestones, boards, labels, iterations, todos, and resource state.
-/// GraphQL epic/work-item tools are provided by <see cref="GraphQlEpicTools" /> and use gitlab_graphql_* names.
+///     Planning-domain REST tools for issues, milestones, boards, labels, iterations, todos, and resource state.
+///     GraphQL epic/work-item tools are provided by <see cref="GraphQlEpicTools" /> and use gitlab_graphql_* names.
 /// </summary>
 [McpServerToolType]
 public sealed class PlanningTools(
