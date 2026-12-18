@@ -1,5 +1,3 @@
-using CommitSummary = GitlabMCP.Contracts.Code.CommitSummary;
-
 namespace GitlabMCP.Mapping.Code;
 
 /// <summary>Projects commit/comment/contributor/status DTOs into the owned "code" records.</summary>
@@ -42,9 +40,9 @@ public static class CommitMapper
             status.Author?.Username);
     }
 
-    public static CommitSummary ToSummary(GitLabCommit commit)
+    public static CommitSummary_ ToSummary(GitLabCommit commit)
     {
-        return new CommitSummary(
+        return new CommitSummary_(
             commit.Id,
             commit.ShortId,
             commit.Title,

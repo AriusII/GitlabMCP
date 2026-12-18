@@ -5,7 +5,11 @@ namespace GitlabMCP.Contracts.Common;
 ///     Never wrapped via <see cref="GitLabContent" /> — nothing here originates from GitLab, so the
 ///     untrusted-content envelope would misrepresent it as untrusted input it is not.
 /// </summary>
-public sealed record ServerInfoResource(string Profile, string Version, string GitLabBaseAddress, DateTimeOffset ServerTimeUtc);
+public sealed record ServerInfoResource(
+    string Profile,
+    string Version,
+    string GitLabBaseAddress,
+    DateTimeOffset ServerTimeUtc);
 
 /// <summary>One row of CLAUDE.md's "Target architecture: profiles" persona table.</summary>
 public sealed record ProfileDescription(string Profile, string Persona, string Scope);

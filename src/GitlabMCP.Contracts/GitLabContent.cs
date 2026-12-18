@@ -1,6 +1,3 @@
-using GitlabMCP.Contracts.Serialization;
-using ModelContextProtocol.Protocol;
-
 namespace GitlabMCP.Contracts;
 
 /// <summary>

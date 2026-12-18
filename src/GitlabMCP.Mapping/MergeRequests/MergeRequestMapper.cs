@@ -1,6 +1,3 @@
-using CommitSummary = GitlabMCP.Contracts.MergeRequests.CommitSummary;
-using PipelineSummary = GitlabMCP.Contracts.MergeRequests.PipelineSummary;
-
 namespace GitlabMCP.Mapping.MergeRequests;
 
 /// <summary>

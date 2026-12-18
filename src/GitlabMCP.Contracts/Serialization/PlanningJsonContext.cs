@@ -1,5 +1,3 @@
-using JobSummary = GitlabMCP.Contracts.Planning.JobSummary;
-
 namespace GitlabMCP.Contracts.Serialization;
 
 /// <summary>

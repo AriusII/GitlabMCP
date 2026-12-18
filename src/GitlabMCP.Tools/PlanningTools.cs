@@ -530,7 +530,8 @@ public sealed class PlanningTools(
 
         var issueStream = project is not null
             ? milestones.ListIssuesAsync(project, milestoneId, new MilestoneIssuableListOptions(), cancellationToken)
-            : milestones.ListIssuesForGroupAsync(group!, milestoneId, new MilestoneIssuableListOptions(), cancellationToken);
+            : milestones.ListIssuesForGroupAsync(group!, milestoneId, new MilestoneIssuableListOptions(),
+                cancellationToken);
 
         List<IssueSummary> collected = [];
         var truncated = false;
@@ -1589,8 +1590,10 @@ public sealed class PlanningTools(
         RequireExactlyOneScope(project, group);
 
         var mergeRequestStream = project is not null
-            ? milestones.ListMergeRequestsAsync(project, milestoneId, new MilestoneIssuableListOptions(), cancellationToken)
-            : milestones.ListMergeRequestsForGroupAsync(group!, milestoneId, new MilestoneIssuableListOptions(), cancellationToken);
+            ? milestones.ListMergeRequestsAsync(project, milestoneId, new MilestoneIssuableListOptions(),
+                cancellationToken)
+            : milestones.ListMergeRequestsForGroupAsync(group!, milestoneId, new MilestoneIssuableListOptions(),
+                cancellationToken);
 
         List<RelatedMergeRequestSummary> collected = [];
         var truncated = false;
@@ -1953,7 +1956,7 @@ public sealed class PlanningTools(
             ? await subscriptions.SubscribeToMergeRequestAsync(project, mergeRequestIid, cancellationToken)
             : await subscriptions.UnsubscribeFromMergeRequestAsync(project, mergeRequestIid, cancellationToken);
 
-        return GitLabContent.Wrap(GitlabMCP.Mapping.Planning.MergeRequestMapper.ToSubscriptionResult(mergeRequest),
+        return GitLabContent.Wrap(Mapping.Planning.MergeRequestMapper.ToSubscriptionResult(mergeRequest),
             "projects/:id/merge_requests/:iid/subscribe");
     }
 

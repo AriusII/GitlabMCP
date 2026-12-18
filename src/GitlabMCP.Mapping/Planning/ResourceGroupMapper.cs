@@ -1,5 +1,3 @@
-using JobSummary = GitlabMCP.Contracts.Planning.JobSummary;
-
 namespace GitlabMCP.Mapping.Planning;
 
 public static class ResourceGroupMapper

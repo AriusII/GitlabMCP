@@ -1,5 +1,3 @@
-using ApprovalRuleSummary = GitlabMCP.Contracts.MergeRequests.ApprovalRuleSummary;
-
 namespace GitlabMCP.Mapping.MergeRequests;
 
 /// <summary>

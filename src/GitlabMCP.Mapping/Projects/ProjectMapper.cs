@@ -29,7 +29,7 @@ public static class ProjectMapper
             group.Name,
             group.Path,
             group.Description,
-            group.Visibility?.ToString(),
+            group.Visibility,
             group.WebUrl?.ToString(),
             group.FullPath,
             long.TryParse(group.ParentId, out var parentId) ? parentId : null,

@@ -1,7 +1,7 @@
 <Project>
     <Target Name="GitlabMCP_ForbidRidOnLibraries" BeforeTargets="Build;Restore;Publish">
         <Error
-            Condition="'$(MSBuildProjectName)' != 'GitlabMCP' AND ('$(RuntimeIdentifier)' != '' OR '$(RuntimeIdentifiers)' != '')"
-            Text="RuntimeIdentifier(s) must only be set on the GitlabMCP host project ($(MSBuildProjectName) declares RID='$(RuntimeIdentifier)' RIDs='$(RuntimeIdentifiers)')."/>
+                Condition="'$(MSBuildProjectName)' != 'GitlabMCP' AND ('$(RuntimeIdentifier)' != '' OR '$(RuntimeIdentifiers)' != '')"
+                Text="RuntimeIdentifier(s) must only be set on the GitlabMCP host project ($(MSBuildProjectName) declares RID='$(RuntimeIdentifier)' RIDs='$(RuntimeIdentifiers)')."/>
     </Target>
 </Project>

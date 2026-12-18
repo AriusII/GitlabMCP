@@ -7,13 +7,9 @@ builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
 var externalBaseUrl = builder.Configuration["BASE_URL"];
 var configuredBaseAddress = builder.Configuration["GitLab:BaseAddress"];
 if (!string.IsNullOrWhiteSpace(externalBaseUrl))
-{
     builder.Configuration["GitLab:BaseAddress"] = externalBaseUrl;
-}
 else if (string.IsNullOrWhiteSpace(configuredBaseAddress))
-{
     builder.Configuration["GitLab:BaseAddress"] = "https://gitlab.com";
-}
 
 var externalToken = builder.Configuration["GITLAB_TOKEN"];
 if (!string.IsNullOrWhiteSpace(externalToken))
@@ -21,16 +17,12 @@ if (!string.IsNullOrWhiteSpace(externalToken))
 
 var configuredAuthMode = builder.Configuration["GitLab:AuthenticationMode"];
 if (string.IsNullOrWhiteSpace(configuredAuthMode))
-{
     builder.Configuration["GitLab:AuthenticationMode"] = GitLabAuthenticationMode.PersonalAccessToken.ToString();
-}
 else if (!Enum.TryParse<GitLabAuthenticationMode>(configuredAuthMode, true, out var parsedAuthMode) ||
          parsedAuthMode != GitLabAuthenticationMode.PersonalAccessToken)
-{
     throw new InvalidOperationException(
         "GitLab authentication mode is fixed to PersonalAccessToken (PRIVATE-TOKEN). " +
         "Unset GitLab__AuthenticationMode or set it to PersonalAccessToken.");
-}
 
 builder.Services
     .AddOptionsWithValidateOnStart<GitLabMcpOptions, ValidateGitLabMcpOptions>()
@@ -85,10 +77,7 @@ builder.Services.AddSingleton(GitLabJson.Options);
 
 builder.Services.AddHealthChecks();
 
-builder.Services.AddMcpServer(options =>
-    {
-        options.ServerInstructions = "GitlabMCP is starting.";
-    })
+builder.Services.AddMcpServer(options => { options.ServerInstructions = "GitlabMCP is starting."; })
     .WithHttpTransport(transport =>
     {
         transport.Stateless = true;

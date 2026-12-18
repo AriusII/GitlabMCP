@@ -40,7 +40,10 @@ public static class GitLabMcpOptionsExtensions
             : Enum.Parse<McpProfile>(options.Profile, true);
     }
 
-    /// <summary>The image's own release version, or <c>"dev"</c> outside a released container (see <see cref="GitLabMcpOptions.Version" />).</summary>
+    /// <summary>
+    ///     The image's own release version, or <c>"dev"</c> outside a released container (see
+    ///     <see cref="GitLabMcpOptions.Version" />).
+    /// </summary>
     public static string ResolveVersion(this GitLabMcpOptions options)
     {
         return string.IsNullOrWhiteSpace(options.Version) ? "dev" : options.Version;
