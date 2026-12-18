@@ -2222,7 +2222,7 @@ public sealed class DeployTools(
         await using var file =
             await releases.DownloadReleaseAssetAsync(project, tagName, directAssetPath, cancellationToken);
 
-        if (file.ContentLength is { } declaredLength && declaredLength > MaxFileBytes)
+        if (file.ContentLength is { } declaredLength and > MaxFileBytes)
             throw new McpException(
                 $"Asset is {declaredLength} bytes, over the {MaxFileBytes}-byte limit this tool can return. Download it directly from GitLab instead.");
 
@@ -2614,7 +2614,7 @@ public sealed class DeployTools(
         // underlying HTTP response and the per-operation cancellation source -- see its XML doc.
         await using var file = await secureFiles.DownloadAsync(project, secureFileId, cancellationToken);
 
-        if (file.ContentLength is { } declaredLength && declaredLength > MaxFileBytes)
+        if (file.ContentLength is { } declaredLength and > MaxFileBytes)
             throw new McpException(
                 $"Secure file is {declaredLength} bytes, over the {MaxFileBytes}-byte limit this tool can return. Download it directly from GitLab instead.");
 

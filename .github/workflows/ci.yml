@@ -14,13 +14,19 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  DOTNET_GLOBAL_JSON: global.json
+
 jobs:
   build-test:
     name: Build & test (Release)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - name: Setup .NET SDK (global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: ${{ env.DOTNET_GLOBAL_JSON }}
 
       - name: Cache NuGet packages
         uses: actions/cache@v6

@@ -1,11 +1,12 @@
 services:
   gitlabmcp:
-    image: gitlabmcp:latest-amd64
+    image: ${DOCKER_IMAGE:-gitlabmcp:latest-amd64}
     ports:
-      - "127.0.0.1:9080:9080"
+      - "${HOST_BIND:-0.0.0.0}:9080:9080"
     environment:
-      GitLabMcp__Profile: Developer
-      BASE_URL: ""
+      ASPNETCORE_URLS: "http://0.0.0.0:9080"
+      BASE_URL: ${BASE_URL:-}
+      ASPNETCORE_ALLOWEDHOSTS: "*"
     secrets:
       - GITLAB_TOKEN
     restart: unless-stopped

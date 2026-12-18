@@ -9,7 +9,7 @@ public static class GitLabBaseAddressNormalizer
 
         var segments = baseAddress.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
 
-        if (segments.Length >= 2 && segments[^1] == "v4" && segments[^2] == "api")
+        if (segments is [.., "api", "v4"])
             return WithPath(baseAddress, segments);
 
         if (Array.IndexOf(segments, "api") >= 0)

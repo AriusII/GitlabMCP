@@ -1,19 +1,17 @@
 namespace GitlabMCP.Tools;
 
 /// <summary>
-///     Epic/work-item tools (DEC-011=C, DEC-020/021) — built on the hand-rolled GraphQL client, since
-///     <c>GitLab.Client</c> has no <c>IEpicsClient</c>/<c>IWorkItemsClient</c>. Every tool string here
-///     originates from GitLab (title, description, labels, ...), so every tool wraps via
-///     <see cref="GitLabContent" /> — DEC-007.
+///     GraphQL epic/work-item tools. Tool names are intentionally prefixed with <c>gitlab_graphql_*</c> to
+///     distinguish them from REST planning tools.
 /// </summary>
 [McpServerToolType]
-public sealed class EpicTools(GitLabWorkItemsClient workItems)
+public sealed class GraphQlEpicTools(GitLabWorkItemsClient workItems)
 {
     private const int MaxLimit = 100;
 
-    [McpServerTool(Name = "gitlab_list_epics", ReadOnly = true, OpenWorld = false)]
+    [McpServerTool(Name = "gitlab_graphql_list_epics", ReadOnly = true, OpenWorld = false)]
     [Description(
-        "Lists epics (work items of type Epic) in a GitLab group. Requires GitLab Premium or Ultimate on that group.")]
+        "GraphQL: lists epics (work items of type Epic) in a GitLab group. Requires GitLab Premium or Ultimate on that group.")]
     public async Task<CallToolResult> ListEpicsAsync(
         [Description("The group's numeric id or full path, e.g. \"my-group\" or \"my-group/subgroup\".")]
         string group,
@@ -44,8 +42,8 @@ public sealed class EpicTools(GitLabWorkItemsClient workItems)
         return GitLabContent.Wrap(result, "groups/:id/workItems?types=EPIC");
     }
 
-    [McpServerTool(Name = "gitlab_get_epic", ReadOnly = true, OpenWorld = false)]
-    [Description("Gets one epic by its group and iid, including description, labels, assignees, dates and hierarchy.")]
+    [McpServerTool(Name = "gitlab_graphql_get_epic", ReadOnly = true, OpenWorld = false)]
+    [Description("GraphQL: gets one epic by its group and iid, including description, labels, assignees, dates and hierarchy.")]
     public async Task<CallToolResult> GetEpicAsync(
         [Description("The group's numeric id or full path.")]
         string group,
@@ -57,9 +55,9 @@ public sealed class EpicTools(GitLabWorkItemsClient workItems)
         return GitLabContent.Wrap(EpicMapper.ToDetail(node), "groups/:id/workItems/:iid");
     }
 
-    [McpServerTool(Name = "gitlab_create_epic", ReadOnly = false, Destructive = false, Idempotent = false,
+    [McpServerTool(Name = "gitlab_graphql_create_epic", ReadOnly = false, Destructive = false, Idempotent = false,
         OpenWorld = false)]
-    [Description("Creates a new epic in a GitLab group. Requires GitLab Premium or Ultimate on that group.")]
+    [Description("GraphQL: creates a new epic in a GitLab group. Requires GitLab Premium or Ultimate on that group.")]
     public async Task<CallToolResult> CreateEpicAsync(
         [Description("The group's numeric id or full path to create the epic in.")]
         string group,
@@ -71,7 +69,7 @@ public sealed class EpicTools(GitLabWorkItemsClient workItems)
         [Description("Optional due date, ISO 8601 (YYYY-MM-DD).")]
         string? dueDate = null,
         [Description(
-            "Optional parent epic's global id (from a prior gitlab_get_epic result), to create this as a child.")]
+            "Optional parent epic's global id (from a prior gitlab_graphql_get_epic result), to create this as a child.")]
         string? parentId = null,
         CancellationToken cancellationToken = default)
     {
@@ -92,11 +90,11 @@ public sealed class EpicTools(GitLabWorkItemsClient workItems)
         return GitLabContent.Wrap(EpicMapper.ToSummary(node), "groups/:id/workItems (create)");
     }
 
-    [McpServerTool(Name = "gitlab_update_epic", ReadOnly = false, Destructive = false, Idempotent = true,
+    [McpServerTool(Name = "gitlab_graphql_update_epic", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
-    [Description("Updates an epic's title, description, state, or dates. Only the fields supplied are changed.")]
+    [Description("GraphQL: updates an epic's title, description, state, or dates. Only the fields supplied are changed.")]
     public async Task<CallToolResult> UpdateEpicAsync(
-        [Description("The epic's global id (gid://gitlab/WorkItem/... — from gitlab_get_epic or gitlab_list_epics).")]
+        [Description("The epic's global id (gid://gitlab/WorkItem/... — from gitlab_graphql_get_epic or gitlab_graphql_list_epics).")]
         string workItemId,
         [Description("New title, or omitted to leave unchanged.")]
         string? title = null,
@@ -132,9 +130,9 @@ public sealed class EpicTools(GitLabWorkItemsClient workItems)
         return GitLabContent.Wrap(EpicMapper.ToSummary(node), "workItems/:id (update)");
     }
 
-    [McpServerTool(Name = "gitlab_delete_epic", ReadOnly = false, Destructive = true, Idempotent = false,
+    [McpServerTool(Name = "gitlab_graphql_delete_epic", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
-    [Description("Permanently deletes an epic. This cannot be undone.")]
+    [Description("GraphQL: permanently deletes an epic. This cannot be undone.")]
     public async Task<CallToolResult> DeleteEpicAsync(
         [Description("The epic's global id (gid://gitlab/WorkItem/...).")]
         string workItemId,
@@ -144,9 +142,9 @@ public sealed class EpicTools(GitLabWorkItemsClient workItems)
         return GitLabContent.Wrap(new EpicDeleteResult(fullPath), "workItems/:id (delete)");
     }
 
-    [McpServerTool(Name = "gitlab_add_epic_note", ReadOnly = false, Destructive = false, Idempotent = false,
+    [McpServerTool(Name = "gitlab_graphql_add_epic_note", ReadOnly = false, Destructive = false, Idempotent = false,
         OpenWorld = false)]
-    [Description("Adds a comment (note) to an epic.")]
+    [Description("GraphQL: adds a comment (note) to an epic.")]
     public async Task<CallToolResult> AddEpicNoteAsync(
         [Description("The epic's global id (gid://gitlab/WorkItem/...).")]
         string workItemId,
@@ -160,8 +158,8 @@ public sealed class EpicTools(GitLabWorkItemsClient workItems)
         return GitLabContent.Wrap(new EpicNoteResult(note.Id, note.CreatedAt), "workItems/:id/notes (create)");
     }
 
-    [McpServerTool(Name = "gitlab_list_epic_children", ReadOnly = true, OpenWorld = false)]
-    [Description("Lists the child work items (sub-epics or issues) directly under an epic.")]
+    [McpServerTool(Name = "gitlab_graphql_list_epic_children", ReadOnly = true, OpenWorld = false)]
+    [Description("GraphQL: lists the child work items (sub-epics or issues) directly under an epic.")]
     public async Task<CallToolResult> ListEpicChildrenAsync(
         [Description("The epic's global id (gid://gitlab/WorkItem/...).")]
         string workItemId,

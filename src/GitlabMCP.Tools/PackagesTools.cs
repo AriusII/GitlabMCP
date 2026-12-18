@@ -420,7 +420,7 @@ public sealed class PackagesTools(
         await using var file = await packagesGeneric.DownloadGenericPackageFileAsync(project, packageName,
             packageVersion, fileName, cancellationToken);
 
-        if (file.ContentLength is { } declaredLength && declaredLength > MaxFileBytes)
+        if (file.ContentLength is { } declaredLength and > MaxFileBytes)
             throw new McpException(
                 $"Package file is {declaredLength} bytes, over the {MaxFileBytes}-byte limit this tool can return. Fetch it directly from GitLab instead.");
 

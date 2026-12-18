@@ -198,7 +198,7 @@ public sealed class InfraTools(
     {
         await using var file = await attestations.DownloadAsync((ProjectId)project, attestationIid, cancellationToken);
 
-        if (file.ContentLength is { } declaredLength && declaredLength > MaxAttestationBytes)
+        if (file.ContentLength is { } declaredLength and > MaxAttestationBytes)
             throw new McpException(
                 $"Attestation bundle is {declaredLength} bytes, over the {MaxAttestationBytes}-byte limit this tool can return. Fetch it directly from GitLab instead.");
 
@@ -242,7 +242,7 @@ public sealed class InfraTools(
             ? await terraformStates.DownloadVersionAsync((ProjectId)project, stateName, version, cancellationToken)
             : await terraformStates.DownloadAsync((ProjectId)project, stateName, lockId, cancellationToken);
 
-        if (file.ContentLength is { } declaredLength && declaredLength > MaxTerraformStateBytes)
+        if (file.ContentLength is { } declaredLength and > MaxTerraformStateBytes)
             throw new McpException(
                 $"Terraform state document is {declaredLength} bytes, over the {MaxTerraformStateBytes}-byte limit this tool can return. Fetch it directly from GitLab instead.");
 
@@ -352,7 +352,7 @@ public sealed class InfraTools(
     {
         await using var file = await dependencies.DownloadExportAsync(exportId, cancellationToken);
 
-        if (file.ContentLength is { } declaredLength && declaredLength > MaxDependencyExportBytes)
+        if (file.ContentLength is { } declaredLength and > MaxDependencyExportBytes)
             throw new McpException(
                 $"Dependency export is {declaredLength} bytes, over the {MaxDependencyExportBytes}-byte limit this tool can return. Fetch it directly from GitLab instead.");
 

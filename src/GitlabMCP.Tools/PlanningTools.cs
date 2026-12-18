@@ -1,9 +1,8 @@
 namespace GitlabMCP.Tools;
 
 /// <summary>
-///     Planning-domain tools: issues, milestones, boards, labels, iterations, todos, resource groups and
-///     resource-event history. Built directly on <c>GitLab.Client</c> (no GraphQL involved, unlike
-///     <see cref="EpicTools" />). Every tool returning GitLab-authored text wraps via <see cref="GitLabContent" />.
+/// Planning-domain REST tools for issues, milestones, boards, labels, iterations, todos, and resource state.
+/// GraphQL epic/work-item tools are provided by <see cref="GraphQlEpicTools" /> and use gitlab_graphql_* names.
 /// </summary>
 [McpServerToolType]
 public sealed class PlanningTools(
@@ -18,10 +17,6 @@ public sealed class PlanningTools(
     IResourceSubscriptionsClient subscriptions)
 {
     private const int MaxLimit = 100;
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_issue_links
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_list_issue_links", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -53,10 +48,6 @@ public sealed class PlanningTools(
 
         return GitLabContent.Wrap(new IssueLinkListResult(collected, truncated), "projects/:id/issues/:iid/links");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_milestone_burndown_events
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_list_milestone_burndown_events", ReadOnly = true, Destructive = false,
         Idempotent = true, OpenWorld = false)]
@@ -97,10 +88,6 @@ public sealed class PlanningTools(
             "projects|groups/:id/milestones/:id/burndown_events");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_board_lists
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_list_board_lists", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("Lists a board's lists (columns) in board order -- plain, label, milestone or iteration lists.")]
@@ -138,10 +125,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(new BoardColumnListResult(collected, truncated),
             "projects|groups/:id/boards/:id/lists");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_labels
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_list_labels", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -215,10 +198,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(new LabelListResult(collected, truncated), "projects|groups/:id/labels");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_resource_groups
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_list_resource_groups", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description(
@@ -247,10 +226,6 @@ public sealed class PlanningTools(
 
         return GitLabContent.Wrap(new ResourceGroupListResult(collected, truncated), "projects/:id/resource_groups");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_iterations
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_list_iterations", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -299,10 +274,6 @@ public sealed class PlanningTools(
 
         return GitLabContent.Wrap(new IterationListResult(collected, truncated), "projects|groups/:id/iterations");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_todos
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_list_todos", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -356,14 +327,10 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(new TodoListResult(collected, truncated), "todos");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_resource_events
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_list_resource_events", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description(
-        "Lists the machine-readable change history of an issue, merge request or epic: who changed its label/state/milestone/iteration/weight and when. Not every family exists for every eventable type -- issues have all five, merge requests have label/state/milestone only, epics have label/state only.")]
+        "Lists the machine-readable REST change history of an issue, merge request or epic: who changed its label/state/milestone/iteration/weight and when. Not every family exists for every eventable type -- issues have all five, merge requests have label/state/milestone only, epics have label/state only. For GraphQL epic/work-item data, use the gitlab_graphql_* tools.")]
     public async Task<CallToolResult> ListResourceEventsAsync(
         [Description("Which kind of item to read history for: \"issue\", \"merge_request\", or \"epic\".")]
         string eventableType,
@@ -471,10 +438,6 @@ public sealed class PlanningTools(
         return (items, truncated);
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_issue_participants
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_list_issue_participants", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description(
@@ -506,10 +469,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(new ParticipantListResult(collected, truncated),
             "projects/:id/issues/:iid/participants");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_milestone_issues
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_list_milestone_issues", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -550,10 +509,6 @@ public sealed class PlanningTools(
             "projects|groups/:id/milestones/:id/issues");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_boards
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_list_boards", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("Lists a project's or group's issue boards.")]
@@ -589,10 +544,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(new BoardSummaryListResult(collected, truncated), "projects|groups/:id/boards");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_get_label
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_get_label", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("Gets one label by its exact name at project or group scope.")]
@@ -625,10 +576,6 @@ public sealed class PlanningTools(
 
         return GitLabContent.Wrap(summary, "projects|groups/:id/labels/:name");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_create_issue
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_create_issue", ReadOnly = false, Destructive = false, Idempotent = false,
         OpenWorld = false)]
@@ -679,10 +626,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(IssueMapper.ToSummary(issue), "projects/:id/issues (create)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_create_board
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_create_board", ReadOnly = false, Destructive = false, Idempotent = false,
         OpenWorld = false)]
     [Description("Creates a new issue board on a project or group.")]
@@ -703,10 +646,6 @@ public sealed class PlanningTools(
 
         return GitLabContent.Wrap(BoardMapper.ToSummary(board), "projects|groups/:id/boards (create)");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_create_milestone
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_create_milestone", ReadOnly = false, Destructive = false, Idempotent = false,
         OpenWorld = false)]
@@ -742,10 +681,6 @@ public sealed class PlanningTools(
 
         return GitLabContent.Wrap(MilestoneMapper.ToSummary(milestone), "projects|groups/:id/milestones (create)");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_create_label
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_create_label", ReadOnly = false, Destructive = false, Idempotent = false,
         OpenWorld = false)]
@@ -789,10 +724,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(summary, "projects|groups/:id/labels (create)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_create_todo
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_create_todo", ReadOnly = false, Destructive = false, Idempotent = false,
         OpenWorld = false)]
     [Description("Creates a to-do item for yourself on an issue or merge request.")]
@@ -815,10 +746,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(TodoMapper.ToSummary(todo), "projects/:id/issues|merge_requests/:iid/todo (create)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_set_issue_subscription
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_set_issue_subscription", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("Subscribes or unsubscribes the authenticated user to an issue's notifications.")]
@@ -837,10 +764,6 @@ public sealed class PlanningTools(
 
         return GitLabContent.Wrap(IssueMapper.ToSubscriptionResult(issue), "projects/:id/issues/:iid/subscribe");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_set_resource_group_process_mode
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_set_resource_group_process_mode", ReadOnly = false, Destructive = false,
         Idempotent = true, OpenWorld = false)]
@@ -868,10 +791,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(ResourceGroupMapper.ToSummary(resourceGroup),
             "projects/:id/resource_groups/:key (update)");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_update_issue
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_update_issue", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -935,10 +854,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(IssueMapper.ToSummary(issue), "projects/:id/issues/:iid (update)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_get_issue
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_get_issue", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("Gets one issue by project and its project-scoped iid (the number shown in the GitLab UI).")]
@@ -953,10 +868,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(IssueMapper.ToSummary(issue), "projects/:id/issues/:iid");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_get_issue_by_global_id
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_get_issue_by_global_id", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description(
@@ -969,10 +880,6 @@ public sealed class PlanningTools(
         var issue = await issues.GetByIdAsync(issueId, cancellationToken);
         return GitLabContent.Wrap(IssueMapper.ToSummary(issue), "issues/:id");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_issues
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_list_issues", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -1034,10 +941,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(new IssueListResult(collected, truncated), "projects/:id/issues");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_my_issues
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_list_my_issues", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description(
@@ -1076,10 +979,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(new IssueListResult(collected, truncated), "issues");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_close_issue
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_close_issue", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("Closes an issue.")]
@@ -1093,10 +992,6 @@ public sealed class PlanningTools(
         var issue = await issues.CloseAsync(project, issueIid, cancellationToken);
         return GitLabContent.Wrap(IssueMapper.ToSummary(issue), "projects/:id/issues/:iid (close)");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_reopen_issue
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_reopen_issue", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -1112,10 +1007,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(IssueMapper.ToSummary(issue), "projects/:id/issues/:iid (reopen)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_delete_issue
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_delete_issue", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
     [Description(
@@ -1130,10 +1021,6 @@ public sealed class PlanningTools(
         await issues.DeleteAsync(project, issueIid, cancellationToken);
         return new IssueDeleteResult(issueIid, true);
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_move_issue
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_move_issue", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
@@ -1152,10 +1039,6 @@ public sealed class PlanningTools(
         var issue = await issues.MoveAsync(project, issueIid, request, cancellationToken);
         return GitLabContent.Wrap(IssueMapper.ToSummary(issue), "projects/:id/issues/:iid/move");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_clone_issue
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_clone_issue", ReadOnly = false, Destructive = false, Idempotent = false,
         OpenWorld = false)]
@@ -1176,10 +1059,6 @@ public sealed class PlanningTools(
         var issue = await issues.CloneAsync(project, issueIid, request, cancellationToken);
         return GitLabContent.Wrap(IssueMapper.ToSummary(issue), "projects/:id/issues/:iid/clone");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_link_issues
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_link_issues", ReadOnly = false, Destructive = false, Idempotent = false,
         OpenWorld = false)]
@@ -1209,10 +1088,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(IssueMapper.ToLinkResult(link), "projects/:id/issues/:iid/links (create)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_unlink_issues
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_unlink_issues", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
     [Description(
@@ -1230,10 +1105,6 @@ public sealed class PlanningTools(
         return new IssueUnlinkResult(issueLinkId, true);
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_get_issue_time_stats
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_get_issue_time_stats", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description(
@@ -1248,10 +1119,6 @@ public sealed class PlanningTools(
         var stats = await issues.GetTimeStatsAsync(project, issueIid, cancellationToken);
         return GitLabContent.Wrap(IssueMapper.ToTimeStats(stats), "projects/:id/issues/:iid/time_stats");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_manage_issue_time
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_manage_issue_time", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
@@ -1290,10 +1157,6 @@ public sealed class PlanningTools(
             "projects/:id/issues/:iid/time_estimate|reset_time_estimate|add_spent_time|reset_spent_time");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_get_issue_statistics
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_get_issue_statistics", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description(
@@ -1331,10 +1194,6 @@ public sealed class PlanningTools(
 
         return IssueMapper.ToStatisticsResult(statistics);
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_issue_related_merge_requests
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_list_issue_related_merge_requests", ReadOnly = true, Destructive = false,
         Idempotent = true, OpenWorld = false)]
@@ -1375,10 +1234,6 @@ public sealed class PlanningTools(
             new RelatedMergeRequestListResult(collected, truncated),
             "projects/:id/issues/:iid/related_merge_requests|closed_by");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_milestones
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_list_milestones", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -1453,10 +1308,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(new MilestoneListResult(collected, truncated), "projects|groups/:id/milestones");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_get_milestone
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_get_milestone", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("Gets one milestone by its numeric id (not its iid) at project or group scope.")]
@@ -1477,10 +1328,6 @@ public sealed class PlanningTools(
 
         return GitLabContent.Wrap(MilestoneMapper.ToSummary(milestone), "projects|groups/:id/milestones/:id");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_update_milestone
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_update_milestone", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -1523,10 +1370,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(MilestoneMapper.ToSummary(milestone), "projects|groups/:id/milestones/:id (update)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_delete_milestone
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_delete_milestone", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
     [Description("Permanently deletes a milestone at project or group scope. This cannot be undone.")]
@@ -1549,10 +1392,6 @@ public sealed class PlanningTools(
         return new MilestoneDeleteResult(milestoneId, true);
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_promote_milestone
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_promote_milestone", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
     [Description(
@@ -1567,10 +1406,6 @@ public sealed class PlanningTools(
         await milestones.PromoteAsync(project, milestoneId, cancellationToken);
         return new MilestonePromoteResult(milestoneId, true);
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_list_milestone_merge_requests
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_list_milestone_merge_requests", ReadOnly = true, Destructive = false,
         Idempotent = true, OpenWorld = false)]
@@ -1612,10 +1447,6 @@ public sealed class PlanningTools(
             new MilestoneMergeRequestListResult(collected, truncated),
             "projects|groups/:id/milestones/:id/merge_requests");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_update_label
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_update_label", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -1673,10 +1504,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(summary, "projects|groups/:id/labels/:name (update)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_delete_label
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_delete_label", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
     [Description("Permanently deletes a label by exact name at project or group scope. This cannot be undone.")]
@@ -1699,10 +1526,6 @@ public sealed class PlanningTools(
         return new LabelDeleteResult(name, true);
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_promote_label
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_promote_label", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
     [Description(
@@ -1717,10 +1540,6 @@ public sealed class PlanningTools(
         await labelsClient.PromoteAsync(project, name, cancellationToken);
         return new LabelPromoteResult(name, true);
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_get_board
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_get_board", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -1742,10 +1561,6 @@ public sealed class PlanningTools(
 
         return GitLabContent.Wrap(BoardMapper.ToDetail(board), "projects|groups/:id/boards/:id");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_update_board
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_update_board", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -1778,10 +1593,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(BoardMapper.ToSummary(board), "projects|groups/:id/boards/:id (update)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_delete_board
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_delete_board", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
     [Description("Permanently deletes an issue board. This cannot be undone.")]
@@ -1803,10 +1614,6 @@ public sealed class PlanningTools(
 
         return new BoardDeleteResult(boardId, true);
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_create_board_list
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_create_board_list", ReadOnly = false, Destructive = false, Idempotent = false,
         OpenWorld = false)]
@@ -1845,10 +1652,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(BoardMapper.ToColumnSummary(list), "projects|groups/:id/boards/:id/lists (create)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_reorder_board_list
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_reorder_board_list", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("Moves a board list to a new position among its siblings.")]
@@ -1877,10 +1680,6 @@ public sealed class PlanningTools(
             "projects|groups/:id/boards/:id/lists/:id (update)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_delete_board_list
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_delete_board_list", ReadOnly = false, Destructive = true, Idempotent = false,
         OpenWorld = false)]
     [Description("Permanently deletes a board list. This cannot be undone.")]
@@ -1905,10 +1704,6 @@ public sealed class PlanningTools(
         return new BoardListDeleteResult(boardId, listId, true);
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_mark_todo_done
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_mark_todo_done", ReadOnly = false, Destructive = true, Idempotent = true,
         OpenWorld = false)]
     [Description(
@@ -1922,10 +1717,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(TodoMapper.ToSummary(todo), "todos/:id/mark_as_done");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_mark_all_todos_done
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_mark_all_todos_done", ReadOnly = false, Destructive = true, Idempotent = true,
         OpenWorld = false)]
     [Description("Marks every pending to-do item done in one call. Irreversible.")]
@@ -1934,10 +1725,6 @@ public sealed class PlanningTools(
         await todos.MarkAllAsDoneAsync(cancellationToken);
         return new MarkAllTodosDoneResult(true);
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_set_merge_request_subscription
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_set_merge_request_subscription", ReadOnly = false, Destructive = false,
         Idempotent = true, OpenWorld = false)]
@@ -1959,10 +1746,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(Mapping.Planning.MergeRequestMapper.ToSubscriptionResult(mergeRequest),
             "projects/:id/merge_requests/:iid/subscribe");
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_set_label_subscription
-    // ---------------------------------------------------------------------------------------------
 
     [McpServerTool(Name = "gitlab_set_label_subscription", ReadOnly = false, Destructive = false, Idempotent = true,
         OpenWorld = false)]
@@ -2000,10 +1783,6 @@ public sealed class PlanningTools(
         return GitLabContent.Wrap(labelSummary, "projects|groups/:id/labels/:id/subscribe");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // gitlab_get_resource_group
-    // ---------------------------------------------------------------------------------------------
-
     [McpServerTool(Name = "gitlab_get_resource_group", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description(
@@ -2029,9 +1808,7 @@ public sealed class PlanningTools(
         }
         catch (GitLabNotFoundException)
         {
-            // GitLab has no "idle" representation for this endpoint -- a 404 here means nothing
-            // currently holds the resource group, which is the common case, not an error to surface.
-            // Any other GitLabApiException propagates to the cross-cutting mapper.
+            // A 404 means no job currently holds the resource group; other API errors propagate.
         }
 
         List<JobSummary> upcoming = [];
@@ -2052,29 +1829,17 @@ public sealed class PlanningTools(
             "projects/:id/resource_groups/:key (detail)");
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // Shared helpers
-    // ---------------------------------------------------------------------------------------------
-
     private static void ValidateLimit(int limit)
     {
         if (limit is < 1 or > MaxLimit) throw new McpException($"limit must be between 1 and {MaxLimit}.");
     }
 
-    /// <summary>
-    ///     Enforces the project-XOR-group shape shared by every tool with both a project- and a
-    ///     group-scoped form.
-    /// </summary>
     private static void RequireExactlyOneScope(string? project, string? group)
     {
         if (project is null == group is null)
             throw new McpException("Specify exactly one of project or group, not both or neither.");
     }
 
-    /// <summary>
-    ///     Enforces <c>CreateBoardListRequest</c>'s "exactly one of these four" runtime contract --
-    ///     GitLab rejects a body carrying none or more than one with a 400.
-    /// </summary>
     private static void RequireExactlyOneBoardListScope(long? labelId, long? milestoneId, long? iterationId,
         long? assigneeId)
     {

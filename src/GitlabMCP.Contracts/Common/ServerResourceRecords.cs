@@ -11,13 +11,18 @@ public sealed record ServerInfoResource(
     string GitLabBaseAddress,
     DateTimeOffset ServerTimeUtc);
 
-/// <summary>One row of CLAUDE.md's "Target architecture: profiles" persona table.</summary>
+/// <summary>One row of the server profile table exposed by <c>gitlab-mcp://server/profiles</c>.</summary>
 public sealed record ProfileDescription(string Profile, string Persona, string Scope);
 
-/// <summary>
-///     Server-authored description of all four selectable profiles (DEC-029) — static content mirroring
-///     CLAUDE.md's persona table, so an MCP client can introspect the choice of profile without reading
-///     the repo. Never wrapped via <see cref="GitLabContent" /> for the same reason as
-///     <see cref="ServerInfoResource" />.
-/// </summary>
+/// <summary>Server-authored description of all selectable profiles.</summary>
 public sealed record ServerProfilesResource(IReadOnlyList<ProfileDescription> Profiles);
+
+public sealed record ApiSurfaceDescription(
+    string Name,
+    string ResourceNamePrefix,
+    string ResourceUriPrefix,
+    string Purpose);
+
+public sealed record ServerApiSurfacesResource(
+    IReadOnlyList<ApiSurfaceDescription> Rest,
+    IReadOnlyList<ApiSurfaceDescription> GraphQl);

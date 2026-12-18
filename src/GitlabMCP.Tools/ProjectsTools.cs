@@ -1702,7 +1702,7 @@ public sealed class ProjectsTools(
             ? await projectUploads.DownloadAsync(project, uploadId.Value, cancellationToken)
             : await projectUploads.DownloadBySecretAsync(project, secret!, filename!, cancellationToken);
 
-        if (file.ContentLength is { } declaredLength && declaredLength > MaxProjectUploadDownloadBytes)
+        if (file.ContentLength is { } declaredLength and > MaxProjectUploadDownloadBytes)
             throw new McpException(
                 $"Upload is {declaredLength} bytes, over the {MaxProjectUploadDownloadBytes}-byte limit this tool can return. Download it directly from GitLab instead.");
 
@@ -2132,7 +2132,7 @@ public sealed class ProjectsTools(
             _ => throw new McpException("entityType must be \"project\" or \"group\".")
         };
 
-        if (file.ContentLength is { } declaredLength && declaredLength > MaxAvatarDownloadBytes)
+        if (file.ContentLength is { } declaredLength and > MaxAvatarDownloadBytes)
             throw new McpException(
                 $"Avatar is {declaredLength} bytes, over the {MaxAvatarDownloadBytes}-byte limit this tool can return. Download it directly from GitLab instead.");
 

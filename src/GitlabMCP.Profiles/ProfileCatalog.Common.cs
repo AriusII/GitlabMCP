@@ -21,6 +21,7 @@ public static partial class ProfileCatalog
             ["gitlab_maintainer_guide"] = new(Grant.Maintainer),
             ["gitlab_developer_guide"] = new(Grant.Developer),
             ["gitlab_devops_guide"] = new(Grant.DevOps),
+            ["gitlab_api_surface_guide"] = new(Grant.Full),
 
             // DEC-030: task-oriented prompts (GitlabMCP.Tools/TaskPrompts.cs), granted to match the same
             // persona(s) that already hold the tools each one walks through.

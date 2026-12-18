@@ -851,7 +851,7 @@ public sealed class CicdTools(
 
         await using var _ = file;
 
-        if (file.ContentLength is { } declaredLength && declaredLength > MaxArtifactArchiveBytes)
+        if (file.ContentLength is { } declaredLength and > MaxArtifactArchiveBytes)
             throw new McpException(
                 $"Artifacts archive is {declaredLength} bytes, over the {MaxArtifactArchiveBytes}-byte limit this tool can return. Download it directly from GitLab instead.");
 
@@ -929,7 +929,7 @@ public sealed class CicdTools(
 
         await using var _ = file;
 
-        if (file.ContentLength is { } declaredLength && declaredLength > MaxArtifactFileBytes)
+        if (file.ContentLength is { } declaredLength and > MaxArtifactFileBytes)
             throw new McpException(
                 $"Artifact file is {declaredLength} bytes, over the {MaxArtifactFileBytes}-byte limit this tool can return. Download the whole archive with gitlab_download_job_artifacts instead, or fetch it directly from GitLab.");
 

@@ -20,5 +20,7 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\GitlabMCP.Abstractions\GitlabMCP.Abstractions.csproj"/>
         <ProjectReference Include="..\..\src\GitlabMCP.GraphQL\GitlabMCP.GraphQL.csproj"/>
+        <ProjectReference Include="..\..\src\GitlabMCP.Profiles\GitlabMCP.Profiles.csproj"/>
+        <ProjectReference Include="..\..\src\GitlabMCP.Tools\GitlabMCP.Tools.csproj"/>
     </ItemGroup>
 </Project>

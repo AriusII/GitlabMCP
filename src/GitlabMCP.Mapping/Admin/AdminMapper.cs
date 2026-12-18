@@ -173,7 +173,7 @@ public static class AdminMapper
     public static LicenseRefreshResult ToSummary(GitLabLicenseRefreshResult result)
     {
         return new LicenseRefreshResult(
-            result.Success.HasValue && result.Success.Value.ValueKind == JsonValueKind.True);
+            result.Success is { ValueKind: JsonValueKind.True });
     }
 
     private static (string? Name, string? Company) ReadLicensee(JsonElement? licensee)

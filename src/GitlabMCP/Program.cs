@@ -15,15 +15,6 @@ var externalToken = builder.Configuration["GITLAB_TOKEN"];
 if (!string.IsNullOrWhiteSpace(externalToken))
     builder.Configuration["GitLab:AccessToken"] = externalToken;
 
-var configuredAuthMode = builder.Configuration["GitLab:AuthenticationMode"];
-if (string.IsNullOrWhiteSpace(configuredAuthMode))
-    builder.Configuration["GitLab:AuthenticationMode"] = GitLabAuthenticationMode.PersonalAccessToken.ToString();
-else if (!Enum.TryParse<GitLabAuthenticationMode>(configuredAuthMode, true, out var parsedAuthMode) ||
-         parsedAuthMode != GitLabAuthenticationMode.PersonalAccessToken)
-    throw new InvalidOperationException(
-        "GitLab authentication mode is fixed to PersonalAccessToken (PRIVATE-TOKEN). " +
-        "Unset GitLab__AuthenticationMode or set it to PersonalAccessToken.");
-
 builder.Services
     .AddOptionsWithValidateOnStart<GitLabMcpOptions, ValidateGitLabMcpOptions>()
     .Bind(builder.Configuration.GetSection(GitLabMcpOptions.SectionName));
@@ -39,6 +30,7 @@ builder.Services.AddOptions<GitLabClientOptions>().ValidateOnStart();
 builder.Services.PostConfigure<GitLabClientOptions>(o =>
 {
     o.AccessToken = o.AccessToken?.Trim() ?? string.Empty;
+    o.AuthenticationMode = GitLabAuthenticationMode.PersonalAccessToken;
 
     if (o.BaseAddress is { IsAbsoluteUri: true } baseAddress)
         o.BaseAddress = GitLabBaseAddressNormalizer.Normalize(baseAddress);
@@ -94,7 +86,7 @@ builder.Services.AddMcpServer(options => { options.ServerInstructions = "GitlabM
     })
     .WithGitLabErrorMapping()
     .WithTools<PingTools>(GitLabJson.Options)
-    .WithTools<EpicTools>(GitLabJson.Options)
+    .WithTools<GraphQlEpicTools>(GitLabJson.Options)
     .WithTools<AdminTools>(GitLabJson.Options)
     .WithTools<CicdTools>(GitLabJson.Options)
     .WithTools<CodeTools>(GitLabJson.Options)
@@ -115,11 +107,6 @@ builder.Services.AddMcpServer(options => { options.ServerInstructions = "GitlabM
 
 var app = builder.Build();
 
-var allowedHosts = app.Configuration["AllowedHosts"];
-if (string.IsNullOrWhiteSpace(allowedHosts) || allowedHosts.Contains('*'))
-    throw new InvalidOperationException(
-        "AllowedHosts is unset or wildcard. Set ASPNETCORE_ALLOWEDHOSTS, e.g. '127.0.0.1;localhost;[::1]'.");
-
 ProfileGate.AssertCatalogIsComplete(app.Services);
 
 var startupMcpOptions = app.Services.GetRequiredService<IOptions<GitLabMcpOptions>>().Value;
@@ -128,7 +115,7 @@ app.Logger.LogInformation(
     "GitlabMCP {Version} starting: profile={Profile} gitlab={GitLabBaseAddress}",
     startupMcpOptions.ResolveVersion(), startupMcpOptions.ResolveProfile(), startupGitLabOptions.BaseAddress);
 
-app.MapHealthChecks("/healthz", new HealthCheckOptions
+app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = (context, report) =>
     {

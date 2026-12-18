@@ -20,7 +20,7 @@ public sealed class GitLabEntityResources(
 {
     [McpServerResource(Name = "gitlab_issue", UriTemplate = "gitlab://issue/{projectId}/{iid}",
         MimeType = "application/json")]
-    [Description("One GitLab issue's full detail, addressable directly as context.")]
+    [Description("REST v4: one GitLab issue's full detail, addressable directly as context.")]
     public async Task<ReadResourceResult> GetIssueAsync(
         [Description("Project: numeric id or URL-encoded \"namespace/path\".")]
         string projectId,
@@ -35,7 +35,7 @@ public sealed class GitLabEntityResources(
 
     [McpServerResource(Name = "gitlab_merge_request", UriTemplate = "gitlab://merge_request/{projectId}/{iid}",
         MimeType = "application/json")]
-    [Description("One GitLab merge request's full detail, addressable directly as context.")]
+    [Description("REST v4: one GitLab merge request's full detail, addressable directly as context.")]
     public async Task<ReadResourceResult> GetMergeRequestAsync(
         [Description("Project: numeric id or URL-encoded \"namespace/path\".")]
         string projectId,
@@ -48,9 +48,9 @@ public sealed class GitLabEntityResources(
             $"gitlab://merge_request/{projectId}/{iid}");
     }
 
-    [McpServerResource(Name = "gitlab_epic", UriTemplate = "gitlab://epic/{groupId}/{iid}",
+    [McpServerResource(Name = "gitlab_graphql_epic", UriTemplate = "gitlab://graphql/epic/{groupId}/{iid}",
         MimeType = "application/json")]
-    [Description("One GitLab epic's full detail (requires Premium/Ultimate), addressable directly as context.")]
+    [Description("GraphQL: one GitLab epic's full detail (requires Premium/Ultimate), addressable directly as context.")]
     public async Task<ReadResourceResult> GetEpicAsync(
         [Description("Group: numeric id or URL-encoded full path.")]
         string groupId,
@@ -60,13 +60,13 @@ public sealed class GitLabEntityResources(
     {
         var node = await workItems.GetEpicByIidAsync(groupId, iid, cancellationToken);
         return GitLabContent.WrapResource(EpicMapper.ToDetail(node), "groups/:id/workItems/:iid",
-            $"gitlab://epic/{groupId}/{iid}");
+            $"gitlab://graphql/epic/{groupId}/{iid}");
     }
 
     [McpServerResource(Name = "gitlab_file", UriTemplate = "gitlab://project/{projectId}/file/{filePath}/{refName}",
         MimeType = "application/json")]
     [Description(
-        "One repository file's text content (decoded from Base64) at a branch, tag or commit SHA, addressable directly as context.")]
+        "REST v4: one repository file's text content (decoded from Base64) at a branch, tag or commit SHA, addressable directly as context.")]
     public async Task<ReadResourceResult> GetFileAsync(
         [Description("Project: numeric id or URL-encoded \"namespace/path\".")]
         string projectId,
@@ -83,7 +83,7 @@ public sealed class GitLabEntityResources(
 
     [McpServerResource(Name = "gitlab_wiki_page", UriTemplate = "gitlab://wiki/{projectId}/{slug}",
         MimeType = "application/json")]
-    [Description("One project wiki page's current content by slug, addressable directly as context.")]
+    [Description("REST v4: one project wiki page's current content by slug, addressable directly as context.")]
     public async Task<ReadResourceResult> GetWikiPageAsync(
         [Description("Project: numeric id or URL-encoded \"namespace/path\".")]
         string projectId,
@@ -99,7 +99,7 @@ public sealed class GitLabEntityResources(
 
     [McpServerResource(Name = "gitlab_pipeline", UriTemplate = "gitlab://pipeline/{projectId}/{pipelineId}",
         MimeType = "application/json")]
-    [Description("One CI/CD pipeline's full status, timing and metadata by id, addressable directly as context.")]
+    [Description("REST v4: one CI/CD pipeline's full status, timing and metadata by id, addressable directly as context.")]
     public async Task<ReadResourceResult> GetPipelineAsync(
         [Description("Project: numeric id or URL-encoded \"namespace/path\".")]
         string projectId,
@@ -114,7 +114,7 @@ public sealed class GitLabEntityResources(
 
     [McpServerResource(Name = "gitlab_release", UriTemplate = "gitlab://release/{projectId}/{tagName}",
         MimeType = "application/json")]
-    [Description("One release's notes, milestones and metadata by its Git tag, addressable directly as context.")]
+    [Description("REST v4: one release's notes, milestones and metadata by its Git tag, addressable directly as context.")]
     public async Task<ReadResourceResult> GetReleaseAsync(
         [Description("Project: numeric id or URL-encoded \"namespace/path\".")]
         string projectId,

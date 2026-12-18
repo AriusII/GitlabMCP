@@ -3,7 +3,9 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
-  workflow_dispatch:
+    tags-ignore:
+      - "v*.*.*-*"
+      - "v*.*.*+*"
 
 concurrency:
   group: release-${{ github.workflow }}
@@ -12,13 +14,19 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  DOTNET_GLOBAL_JSON: global.json
+
 jobs:
   build-test:
     name: Build & test (Release)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - name: Setup .NET SDK (global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: ${{ env.DOTNET_GLOBAL_JSON }}
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -51,11 +59,11 @@ jobs:
         env:
           RAW_DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            version="${GITHUB_REF_NAME#v}"
-          else
-            version="0.0.0-dev.$(git rev-parse --short HEAD)"
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "Release workflow expects tag format v<major>.<minor>.<patch>, got '${GITHUB_REF_NAME}'." >&2
+            exit 1
           fi
+          version="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
           user="$(printf '%s' "${RAW_DOCKERHUB_USERNAME}" | tr '[:upper:]' '[:lower:]')"
           echo "::add-mask::${user}"
           echo "version=${version}" >> "$GITHUB_OUTPUT"

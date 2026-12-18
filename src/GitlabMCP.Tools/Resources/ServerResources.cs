@@ -26,24 +26,50 @@ public sealed class ServerResources(IOptions<GitLabMcpOptions> mcpOptions, IOpti
 
     [McpServerResource(Name = "server_profiles", UriTemplate = "gitlab-mcp://server/profiles",
         MimeType = "application/json")]
-    [Description(
-        "Describes the four selectable server profiles and their intended persona/scope, mirroring CLAUDE.md's persona table.")]
+    [Description("Describes the four selectable server profiles and their capabilities scope.")]
     public static ReadResourceResult GetServerProfiles()
     {
         var profiles = new ServerProfilesResource(
         [
-            new ProfileDescription("Maintainer", "Product Owner / Product Manager",
-                "Planning: ideas, roadmap, milestones, epics, issues, tasks. Read-mostly on code."),
-            new ProfileDescription("Developer", "Developer",
-                "MR/PR lifecycle, epics, issues, tasks, and the code, group and project management that supports them."),
-            new ProfileDescription("DevOps", "Platform / SRE",
-                "Administration plus settings, CI/CD, runners, Terraform, and the surrounding infrastructure."),
-            new ProfileDescription("FullPermission", "-",
-                "Every tool from every profile, plus instance administration. Superset, not a separate surface.")
+            new ProfileDescription("Maintainer", "Planning-oriented",
+                "Planning workflows: ideas, roadmap, milestones, epics, issues and tasks, with read-mostly code context."),
+            new ProfileDescription("Developer", "Delivery-oriented",
+                "Delivery workflows: merge-request lifecycle, epics, issues, tasks, and related code/project operations."),
+            new ProfileDescription("DevOps", "Operations-oriented",
+                "Operations workflows: administration, settings, CI/CD, runners, Terraform, and infrastructure management."),
+            new ProfileDescription("FullPermission", "Union",
+                "Complete access across all profile capabilities, including instance administration.")
         ]);
 
         return ToResult("gitlab-mcp://server/profiles",
             JsonSerializer.Serialize(profiles, GitLabJson.Options.GetTypeInfo<ServerProfilesResource>()));
+    }
+
+    [McpServerResource(Name = "server_api_surfaces", UriTemplate = "gitlab-mcp://server/api-surfaces",
+        MimeType = "application/json")]
+    [Description("Describes the REST v4 and GraphQL resource surfaces exposed by this server.")]
+    public static ReadResourceResult GetServerApiSurfaces()
+    {
+        var surfaces = new ServerApiSurfacesResource(
+            Rest:
+            [
+                new ApiSurfaceDescription(
+                    "GitLab REST v4",
+                    "gitlab_",
+                    "gitlab://",
+                    "Project/group/user/code/CI administration and repository workflows via GitLab.Client REST clients.")
+            ],
+            GraphQl:
+            [
+                new ApiSurfaceDescription(
+                    "GitLab GraphQL",
+                    "gitlab_graphql_",
+                    "gitlab://graphql/",
+                    "Epic and work-item workflows where GitLab.Client uses GraphQL operations.")
+            ]);
+
+        return ToResult("gitlab-mcp://server/api-surfaces",
+            JsonSerializer.Serialize(surfaces, GitLabJson.Options.GetTypeInfo<ServerApiSurfacesResource>()));
     }
 
     private static ReadResourceResult ToResult(string uri, string json)

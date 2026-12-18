@@ -6,11 +6,7 @@ internal sealed class ValidateGitLabClientOptions : IValidateOptions<GitLabClien
     {
         if (string.IsNullOrWhiteSpace(options.AccessToken))
             return ValidateOptionsResult.Fail(
-                "GitLab token is required. Set GITLAB_TOKEN (or GitLab__AccessToken).");
-
-        if (options.AuthenticationMode != GitLabAuthenticationMode.PersonalAccessToken)
-            return ValidateOptionsResult.Fail(
-                "Only PersonalAccessToken authentication is supported (PRIVATE-TOKEN header).");
+                "GitLab token is required. Set GITLAB_TOKEN.");
 
         if (options.BaseAddress is not { IsAbsoluteUri: true } baseAddress ||
             !baseAddress.AbsoluteUri.EndsWith('/'))
